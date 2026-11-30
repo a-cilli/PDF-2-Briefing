@@ -474,10 +474,12 @@ const PAGES = [
     body: {
       en: `
         <p>Click <strong>Exportar Excel</strong> (Export Excel). In the window that opens, choose which columns to include: SKU is always included, plus Title, Chapter (page number), and Link. Then click <strong>Descargar Excel</strong> (Download Excel).</p>
-        <p>Only active rows are exported. Multimatch rows you never chose are exported with the PDF code as <code>product_id</code>, so you can find and fix them.</p>`,
+        <p>Only active rows are exported. Multimatch rows you never chose are exported with the PDF code as <code>product_id</code>, so you can find and fix them.</p>
+        <p>The file always ends with three empty columns, <code>splash_type</code>, <code>cta_type</code>, and <code>packshot_type</code>, ready to fill in by hand.</p>`,
       es: `
         <p>Haz clic en <strong>Exportar Excel</strong>. En la ventana que se abre, elige qué columnas incluir: SKU siempre va incluido, además de Título, Capítulo (número de página) y Link. Luego haz clic en <strong>Descargar Excel</strong>.</p>
-        <p>Solo se exportan las filas activas. Las filas multimatch que nunca se eligieron se exportan con el código del PDF como <code>product_id</code>, para que las encuentres y corrijas.</p>`
+        <p>Solo se exportan las filas activas. Las filas multimatch que nunca se eligieron se exportan con el código del PDF como <code>product_id</code>, para que las encuentres y corrijas.</p>
+        <p>El archivo siempre termina con tres columnas vacías, <code>splash_type</code>, <code>cta_type</code> y <code>packshot_type</code>, listas para completar a mano.</p>`
     },
     visual: visExport
   },

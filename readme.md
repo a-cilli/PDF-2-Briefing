@@ -328,6 +328,8 @@ In **Columnas en tabla**, hiding a column only changes what you see. The Excel f
 
 The file is named **Briefing File.xlsx**. Only active rows are exported. Multimatch rows that were never chosen export with the PDF code as `product_id`, so you can see them and fix them later.
 
+The file always ends with three empty columns, **splash_type**, **cta_type**, and **packshot_type**, ready to fill in by hand.
+
 #### 14. Revisar ID (feed check page)
 
 Click **Revisar ID** on the start screen or in the top bar. It opens a search page at **http://127.0.0.1:8000/feed-check**.
@@ -737,6 +739,8 @@ En **Columnas en tabla**, ocultar una columna solo cambia la vista. El archivo d
 3. Haz clic en **Descargar Excel**.
 
 El archivo se llama **Briefing File.xlsx**. Solo se exportan las filas activas. Las filas multimatch que nunca se eligieron se exportan con el código del PDF como `product_id`, para que las veas y corrijas después.
+
+El archivo siempre termina con tres columnas vacías, **splash_type**, **cta_type** y **packshot_type**, listas para completar a mano.
 
 #### 14. Revisar ID (página de revisión)
 
