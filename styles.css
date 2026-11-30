@@ -1673,3 +1673,39 @@ tr.multi-row td {
   border-radius: 3px;
   padding: 0 1px;
 }
+
+/* =====================================================================
+   19. HERRAMIENTAS: grupos con fondo, botones del lado derecho
+   ===================================================================== */
+
+/* Filas y columnas usan el mismo contenedor gris que Imágenes.
+   .img-cart ya aporta el fondo; .chips y .col-toggles solo ordenan los elementos. */
+.img-cart.chips,
+.img-cart.col-toggles { flex-wrap: wrap; }
+
+/* Lado derecho: dos botones arriba, Exportar Excel abajo */
+.tools-actions {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.5rem;
+}
+.tools-actions-top {
+  display: flex;
+  gap: 0.6rem;
+}
+
+/* Buscar manuales en feed: mismo lila que las filas manuales */
+.btn.manual-btn {
+  background: #f5efff;
+  border-color: #dcc8f7;
+  color: #6b21a8;
+}
+.btn.manual-btn:hover:not(:disabled) { border-color: #a77fd9; }
+
+/* Selección de multimatch: mismo naranja que las filas multimatch */
+.btn.multi-btn {
+  background: #fff1e6;
+  border-color: #f5c28f;
+  color: #9a4a0a;
+}
+.btn.multi-btn:hover:not(:disabled) { border-color: #e8893a; }
