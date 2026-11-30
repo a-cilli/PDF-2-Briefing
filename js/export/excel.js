@@ -8,20 +8,29 @@ import { setStatus } from '../ui/toast.js';
 import { finalUrl } from '../utils.js';
 
 const LINK_WIDTH = 60;
+const EXTRA_WIDTH = 22;
+const EXTRA_COLUMNS = ['splash_type', 'cta_type', 'packshot_type'];
 const BORDER_THIN = { style: 'thin', color: { argb: 'FF000000' } };
 const CELL_BORDER = { left: BORDER_THIN, right: BORDER_THIN };
 
-// Las 15 columnas de la plantilla, y "link" al final si su casilla está activa.
+// Plantilla, luego "link" si su casilla está activa, y al final las columnas de tipo (siempre vacías).
 function exportColumns() {
-  return exLink.checked ? [...TEMPLATE_COLUMNS, 'link'] : [...TEMPLATE_COLUMNS];
+  const base = exLink.checked ? [...TEMPLATE_COLUMNS, 'link'] : [...TEMPLATE_COLUMNS];
+  return [...base, ...EXTRA_COLUMNS];
 }
 
+// Ancho por columna: plantilla, link y columnas extra.
 function columnWidths(columns) {
-  return columns.map((_, i) => (i < TEMPLATE_COLUMNS.length ? EXCEL_WIDTHS[i] : LINK_WIDTH));
+  return columns.map((key, i) => {
+    if (i < TEMPLATE_COLUMNS.length) return EXCEL_WIDTHS[i];
+    if (key === 'link') return LINK_WIDTH;
+    return EXTRA_WIDTH;
+  });
 }
 
 // Solo filas activas. product_id siempre; header y section según sus casillas;
 // link (URL del feed más el UTM) si la casilla Link está activa.
+// Las columnas type-of-* se crean vacías.
 function buildExcelRows(columns) {
   const active = state.rows.filter(r => r.activo);
   const missing = [];
