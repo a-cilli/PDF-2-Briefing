@@ -2,10 +2,11 @@
 // Las maquetas son solo visuales: no tienen funciones.
 
 const STORAGE_KEY = 'briefing-help-lang';
+const FEED_URL = 'https://kraken.3pmarketing.com.mx/xml/google.xml';
 
 const UI = {
-  en: { title: 'Help', tooltip: 'Help', prev: 'Previous', next: 'Next', of: (n, t) => `${n} of ${t}` },
-  es: { title: 'Ayuda', tooltip: 'Ayuda', prev: 'Anterior', next: 'Siguiente', of: (n, t) => `${n} de ${t}` }
+  en: { title: 'Help', tooltip: 'Help', prev: 'Previous', next: 'Next', copied: 'copied!', of: (n, t) => `${n} of ${t}` },
+  es: { title: 'Ayuda', tooltip: 'Ayuda', prev: 'Anterior', next: 'Siguiente', copied: '¡copiada!', of: (n, t) => `${n} de ${t}` }
 };
 
 const ICON_ATTR = 'width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"';
@@ -245,7 +246,8 @@ const PAGES = [
           <li>The code is provided as is.</li>
           <li>Whoever uses it is responsible for <strong>running, modifying, extending, and debugging it</strong>.</li>
           <li>Make sure your use complies with the terms of the websites and data sources it accesses.</li>
-        </ul>`,
+        </ul>
+        <p>The current feed URL can be copied from <a href="#" class="help-copy-link" data-copy-feed>here</a>.</p>`,
       es: `
         <p><strong>Briefing File</strong></p>
         <p>Esta herramienta convierte un catálogo de productos en PDF en una tabla que puedes revisar, corregir y exportar a Excel en el formato de briefing. También cruza cada producto con el feed, resuelve los productos con varias coincidencias, permite elegir y capturar imágenes, y exporta los enlaces con tus parámetros UTM.</p>
@@ -256,7 +258,8 @@ const PAGES = [
           <li>El código se entrega tal cual.</li>
           <li>Es responsabilidad de quien lo use <strong>ejecutarlo, modificarlo, agregarle funciones y depurarlo</strong>.</li>
           <li>Revisa que el uso que le des cumpla con los términos de las páginas y fuentes de datos que consulta.</li>
-        </ul>`
+        </ul>
+        <p>La URL actual del feed se puede copiar desde <a href="#" class="help-copy-link" data-copy-feed>aquí</a>.</p>`
     },
     visual: () => ''
   },
@@ -617,6 +620,21 @@ export function initHelp() {
   els.prev.addEventListener('click', () => go(-1));
   els.next.addEventListener('click', () => go(1));
   els.langBtns.forEach(b => b.addEventListener('click', () => setLang(b.dataset.lang)));
+
+  // Enlace "aquí" de la primera página: copia la URL del feed al portapapeles.
+  els.body.addEventListener('click', async e => {
+    const link = e.target.closest('[data-copy-feed]');
+    if (!link) return;
+    e.preventDefault();
+    try {
+      await navigator.clipboard.writeText(FEED_URL);
+      const original = link.textContent;
+      link.textContent = UI[lang].copied;
+      setTimeout(() => { if (link.isConnected) link.textContent = original; }, 1500);
+    } catch {
+      window.prompt('', FEED_URL);
+    }
+  });
 
   document.addEventListener('keydown', e => {
     if (els.modal.hidden) return;

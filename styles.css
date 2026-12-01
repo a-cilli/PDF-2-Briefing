@@ -1272,6 +1272,12 @@ tr.gap.locked:hover td {
 .help-body h4 { margin: 0 0 0.6rem; font-size: 1.05rem; }
 .help-body p { margin: 0.5rem 0; }
 .help-body ul, .help-body ol { padding-left: 1.2rem; margin: 0.5rem 0; }
+.help-copy-link {
+  color: #2563eb;
+  text-decoration: underline;
+  cursor: pointer;
+}
+.help-copy-link:hover { color: #1d4ed8; }
 .help-body code {
   background: #f3f4f6;
   padding: 1px 5px;
