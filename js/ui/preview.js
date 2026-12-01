@@ -57,6 +57,30 @@ export function renderSidebar(doc, list) {
       r.boxes.push(el);
     }
   }
+  refreshHits(list);
+}
+
+// Estado del recuadro, con el mismo criterio que los filtros de la tabla.
+function hitState(r) {
+  if (r.candidates && !r.picked) return "multi";
+  if (!r.manual && !r.feedId && !r.candidates && r.sku !== "XXXXXX") return "nomatch";
+  if (!r.titleFound) return "notitle";
+  return "ok";
+}
+
+// Actualiza color y número de cada recuadro. Se llama cada vez que se dibuja la tabla,
+// porque el feed y las filas manuales cambian el estado y la numeración.
+export function refreshHits(rows) {
+  const feedReady = rows.some((r) => r.feedId || r.candidates);
+  rows.forEach((r, i) => {
+    const st = feedReady ? hitState(r) : r.titleFound ? "ok" : "notitle";
+    for (const el of r.boxes || []) {
+      el.dataset.state = st;
+      el.dataset.n = String(i + 1);
+      el.classList.toggle("inactive", r.activo === false);
+      el.title = `#${i + 1} · ${r.sku} · clic para ver en la tabla`;
+    }
+  });
 }
 
 // Desplaza la vista previa al primer recuadro de la fila y lo hace parpadear 1 s.

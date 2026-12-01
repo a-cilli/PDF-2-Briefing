@@ -7,7 +7,7 @@
   <style>
     * { box-sizing: border-box; }
     body { margin: 0; font-family: Inter, system-ui, "Segoe UI", Roboto, sans-serif; background: #f4f5f9; color: #1b1f2a; font-size: 14px; }
-    main { max-width: 980px; margin: 0 auto; padding: 2rem 1.25rem; }
+    main { max-width: 1440px; margin: 0 auto; padding: 2rem 1.25rem; }
     h1 { margin: 0; font-size: 1.5rem; letter-spacing: -0.02em; }
     .header-row { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: 0.3rem; }
     .sub { margin: 0 0 1.25rem; color: #6b7280; }
@@ -19,7 +19,16 @@
     table { width: 100%; border-collapse: collapse; font-size: 13px; }
     th { text-align: left; background: #fafbfc; color: #6b7280; font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; padding: .7rem .75rem; border-bottom: 1px solid #e6e8ee; }
     td { padding: .55rem .75rem; border-bottom: 1px solid #f0f1f5; vertical-align: top; overflow-wrap: anywhere; }
+    /* g:id y SKU nunca se cortan; el título y el link se ajustan al espacio restante. */
+    td:nth-child(1), td:nth-child(2) { white-space: nowrap; overflow-wrap: normal; }
+    th:nth-child(3), td:nth-child(3) { min-width: 260px; }
     tr:last-child td { border-bottom: none; }
+    /* Botón de copiar (copia de .copy-btn de styles.css). Solo se ve al pasar sobre la celda. */
+    td.copyable { position: relative; padding-right: 2.25rem; }
+    .copy-btn { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); display: grid; place-items: center; width: 26px; height: 26px; padding: 0; border: 1px solid #e6e8ee; border-radius: 7px; background: #fff; color: #6b7280; box-shadow: 0 1px 2px rgba(16,24,40,.08); opacity: 0; cursor: pointer; transition: opacity .15s, color .15s, background .15s, border-color .15s; line-height: 0; }
+    td.copyable:hover .copy-btn, .copy-btn:focus-visible { opacity: 1; }
+    .copy-btn:hover { color: #4f46e5; border-color: #c7cdf5; background: #eef0ff; }
+    .copy-btn.done { color: #059669; border-color: #a7f3d0; background: #ecfdf5; opacity: 1; }
     mark { background: #facc15; color: inherit; border-radius: 3px; padding: 0 1px; }
     .empty { padding: 2rem; text-align: center; color: #6b7280; font-style: italic; }
     a { color: #4f46e5; word-break: break-all; }
@@ -114,6 +123,54 @@
       return td;
     }
 
+    // Botón de copiar, igual que withCopy() de js/ui/buttons.js.
+    const COPY_SVG = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>';
+    const CHECK_SVG = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>';
+
+    async function copyText(text) {
+      try {
+        await navigator.clipboard.writeText(text);
+      } catch {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        const ok = document.execCommand('copy');
+        ta.remove();
+        if (!ok) throw new Error('el navegador bloqueó el portapapeles');
+      }
+    }
+
+    function withCopy(td, text) {
+      if (!text) return td;
+      td.classList.add('copyable');
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'copy-btn';
+      btn.title = 'Copiar';
+      btn.setAttribute('aria-label', 'Copiar texto');
+      btn.innerHTML = COPY_SVG;
+      btn.addEventListener('click', async e => {
+        e.preventDefault();
+        try {
+          await copyText(text);
+          btn.innerHTML = CHECK_SVG;
+          btn.classList.add('done');
+          setTimeout(() => {
+            btn.innerHTML = COPY_SVG;
+            btn.classList.remove('done');
+          }, 1200);
+        } catch (err) {
+          statusEl.className = 'status err';
+          statusEl.textContent = 'No se pudo copiar: ' + err.message;
+        }
+      });
+      td.appendChild(btn);
+      return td;
+    }
+
     function render(results, q) {
       rows.replaceChildren();
       if (!results.length) {
@@ -134,7 +191,7 @@
         a.rel = 'noopener';
         a.textContent = r.link || '';
         tr.append(
-          cellWith(highlight(r.id, q)),
+          withCopy(cellWith(highlight(r.id, q)), r.id),
           cellWith(r.sku || '—'),
           cellWith(r.title || '—'),
           cellWith(r.link ? a : '—')

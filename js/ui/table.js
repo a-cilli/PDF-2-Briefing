@@ -5,7 +5,7 @@ import { syncQuickButton } from './quick.js';
 import { COLUMNS, FIXED_COLS, FLEX_COLS, FLEX_MIN_PX } from '../config.js';
 import { cell, fmt, isSoloSku, utmSuffix } from '../utils.js';
 import { FILTERS, renderSummary } from './filters.js';
-import { focusRow } from './preview.js';
+import { focusRow, refreshHits } from './preview.js';
 import { makeEditable } from './editable.js';
 import { withCopy, withOpenLink } from './buttons.js';
 import { syncManualButton, resetManualCheck } from '../feed/manual.js';
@@ -432,6 +432,7 @@ export function renderTable() {
   }
 
   layoutColumns();
+  refreshHits(state.rows);
   renderSummary(shown);
   syncManualButton();
   syncImagesCart();

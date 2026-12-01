@@ -480,22 +480,86 @@ body.modal-open { overflow: hidden; }
 }
 .page img { width: 100%; height: auto; display: block; background: #fff; }
 
-/* Recuadro amarillo sobre el código. Parpadea al pulsar el número de fila. */
+/* Recuadro sobre el código. El color indica el estado de la fila:
+   azul = ok, amarillo = sin título, naranja = multimatch, gris = sin match.
+   Lleva el número de fila arriba a la derecha y parpadea al pulsar el número en la tabla. */
+@property --hit-a {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0.28;
+}
 .hit {
+  --hit: 37, 99, 235;          /* azul */
+  --hit-ink: rgb(var(--hit));
+  --hit-a: 0.28;               /* opacidad del fondo, compartida con el número */
   position: absolute;
-  background: #facc15;
-  opacity: 0.5;
+  background: rgba(var(--hit), var(--hit-a));
+  border: 1.5px solid rgba(var(--hit), 0.9);
+  border-radius: 4px 0 0 4px;
+  box-sizing: border-box;
   pointer-events: auto;
   cursor: pointer;
-  border-radius: 2px;
-  transition: opacity 0.15s;
+  transition: --hit-a 0.15s, box-shadow 0.15s, transform 0.15s;
 }
-.hit:hover { opacity: 0.85; }
+.hit[data-state="notitle"] { --hit: 234, 179, 8; --hit-ink: #854d0e; }
+.hit[data-state="multi"]   { --hit: 234, 88, 12; }
+.hit[data-state="nomatch"] { --hit: 107, 114, 128; }
+
+/* Número de fila: cuadrado pegado al borde derecho, con la misma altura que el recuadro.
+   container-type permite que el tamaño de letra dependa de esa altura (cqh). */
+.hit { container-type: size; }
+.hit::after {
+  content: attr(data-n);
+  position: absolute;
+  top: -1.5px;
+  left: 100%;
+  height: calc(100% + 3px);
+  min-width: calc(100cqh + 3px);
+  padding: 0 1px;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1.5px solid rgba(var(--hit), 0.9);
+  border-left: 0;
+  border-radius: 0 4px 4px 0;
+  background: rgba(var(--hit), var(--hit-a));
+  color: var(--hit-ink);
+  font-family: system-ui, sans-serif;
+  font-weight: 700;
+  font-size: min(70cqh, 11px);
+  line-height: 1;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.hit:not([data-n])::after { display: none; }
+
+/* Fila desactivada: recuadro punteado, sin relleno y atenuado. */
+.hit.inactive {
+  --hit-a: 0.06;
+  border-style: dashed;
+  opacity: 0.55;
+  filter: grayscale(1);
+}
+.hit.inactive::after {
+  border-style: dashed;
+  border-left: 0;
+  text-decoration: line-through;
+}
+.hit.inactive:hover { opacity: 0.9; }
+
+.hit:hover {
+  z-index: 2;
+  --hit-a: 0.5;
+  box-shadow: 0 0 0 3px rgba(var(--hit), 0.35), 0 2px 8px rgba(0, 0, 0, 0.25);
+  transform: scale(1.08);
+}
+
 @keyframes hit-flash {
-  0%, 100% { background: #facc15; opacity: 0.5; }
-  50% { background: #f97316; opacity: 0.9; }
+  0%, 100% { --hit-a: 0.28; box-shadow: none; }
+  50% { --hit-a: 0.75; box-shadow: 0 0 0 4px rgba(var(--hit), 0.45); }
 }
-.hit.flash { animation: hit-flash 0.25s linear 4; }
+.hit.flash { z-index: 2; animation: hit-flash 0.25s linear 4; }
 
 /* Divisor arrastrable entre vista previa y tabla */
 .resizer {

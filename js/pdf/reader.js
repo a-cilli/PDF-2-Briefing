@@ -1,5 +1,6 @@
 import { THUMB_WIDTH } from '../config.js';
 import { round } from '../utils.js';
+import { mergeDigitRuns } from './layout.js';
 
 pdfjsLib.GlobalWorkerOptions.workerSrc =
   'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
@@ -33,19 +34,22 @@ export async function readPdf(file, onProgress) {
     const viewport = page.getViewport({ scale: 1 });
     const content = await page.getTextContent();
 
-    const items = content.items
-      .filter(it => it.str.trim() !== '')
-      .map(it => {
-        const m = pdfjsLib.Util.transform(viewport.transform, it.transform);
-        return {
-          text: it.str,
-          x: round(m[4]),
-          y: round(m[5]),
-          width: round(it.width),
-          height: round(it.height),
-          font: it.fontName
-        };
-      });
+    // Primero se unen los números partidos (por ejemplo "12873" + "4"), luego se filtran.
+    const items = mergeDigitRuns(
+      content.items
+        .filter(it => it.str.trim() !== '')
+        .map(it => {
+          const m = pdfjsLib.Util.transform(viewport.transform, it.transform);
+          return {
+            text: it.str,
+            x: round(m[4]),
+            y: round(m[5]),
+            width: round(it.width),
+            height: round(it.height),
+            font: it.fontName
+          };
+        })
+    );
 
     const thumb = await renderThumb(page);
     doc.pages.push({

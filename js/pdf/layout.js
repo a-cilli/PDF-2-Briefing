@@ -3,6 +3,30 @@ import {
 } from '../config.js';
 import { round } from '../utils.js';
 
+// Une fragmentos numéricos que están en la misma línea y pegados entre sí.
+// Ejemplo: "12873" + "4" -> "128734". Así un código partido en dos items vuelve a ser uno.
+// Debe llamarse antes de clean(), porque clean() descarta números de 1-2 dígitos.
+export function mergeDigitRuns(items) {
+  const sorted = [...items].sort((a, b) => a.y - b.y || a.x - b.x);
+  const out = [];
+  for (const it of sorted) {
+    const prev = out[out.length - 1];
+    if (
+      prev &&
+      /^\d+$/.test(prev.text) &&
+      /^\d+$/.test(it.text) &&
+      Math.abs(prev.y - it.y) < 2 &&
+      it.x - (prev.x + prev.width) < 3
+    ) {
+      prev.text += it.text;
+      prev.width = it.x + it.width - prev.x;
+    } else {
+      out.push({ ...it });
+    }
+  }
+  return out;
+}
+
 // Quita fragmentos que no son producto: pies, arte promocional y duplicados.
 export function clean(items) {
   const seen = new Set();

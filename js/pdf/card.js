@@ -138,6 +138,11 @@ const infoScore = i => (i.titleFound ? 2 : 0) + (hasPrice(i) ? 1 : 0);
 
 // Una fila por cada aparición del código en la página, con título y precio si las coordenadas los encuentran.
 function parsePage(page) {
+  const near = page.items.filter(i => /\d{3}/.test(i.text) || /C[oó]digo/i.test(i.text));
+console.log('page', page.page, near.map(i => `${i.text} @ ${i.x},${i.y}`));
+
+
+
   const segs = toSegments(clean(page.items));
   const hits = findHits(page.items, page.page);
   const overlaps = (a, b) => a.x0 < b.x1 + 2 && b.x0 < a.x1 + 2;

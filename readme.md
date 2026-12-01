@@ -197,7 +197,7 @@ Regular rows alternate between two shades of blue or green per page.
 
 #### 4. PDF preview
 
-The catalog pages appear on the left. Each code found has a yellow box.
+The catalog pages appear on the left. Each code found has a box with its row number in the top right corner. The color shows the row state: blue = OK, yellow = no title, orange = several matches, gray = not in the feed.
 
 - **Click a row number** to scroll the preview to that product.
 - **Click a box** to scroll the table to that row.
@@ -609,7 +609,7 @@ Las filas normales alternan dos tonos de azul o verde por página.
 
 #### 4. Vista previa del PDF
 
-A la izquierda aparecen las páginas del catálogo. Cada código encontrado tiene un recuadro amarillo.
+A la izquierda aparecen las páginas del catálogo. Cada código encontrado tiene un recuadro con su número de fila arriba a la derecha. El color indica el estado: azul = ok, amarillo = sin título, naranja = varios resultados, gris = no está en el feed.
 
 - **Haz clic en el número de una fila** para desplazar la vista previa a ese producto.
 - **Haz clic en un recuadro** para desplazar la tabla a esa fila.
