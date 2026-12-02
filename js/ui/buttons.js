@@ -71,6 +71,50 @@ export function withCopy(td, getText) {
   return td;
 }
 
+const PASTE_SVG = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+  <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1"/>
+</svg>`;
+
+// Añade un botón de pegar: reemplaza el valor de la celda por el texto del portapapeles.
+// Va a la izquierda del botón de copiar (si lo hay). Si el portapapeles no tiene texto, no cambia nada.
+export function withPaste(td, onPaste) {
+  const hasCopy = !!td.querySelector('.copy-btn');
+  td.classList.add('copyable', hasCopy ? 'has-two-btns' : 'has-paste');
+
+  const btn = document.createElement('button');
+  btn.type = 'button';
+  btn.className = 'copy-btn paste-btn' + (hasCopy ? ' second' : '');
+  btn.title = 'Pegar (reemplaza el texto)';
+  btn.setAttribute('aria-label', 'Pegar texto del portapapeles');
+  btn.innerHTML = PASTE_SVG;
+
+  btn.addEventListener('click', async e => {
+    e.stopPropagation();
+    e.preventDefault();
+    let text;
+    try {
+      text = await navigator.clipboard.readText();
+    } catch {
+      setStatus('No se pudo leer el portapapeles: el navegador bloqueó el permiso.');
+      return;
+    }
+    text = text.replace(/\s+/g, ' ').trim();
+    if (!text) {
+      setStatus('El portapapeles no tiene texto.');
+      return;
+    }
+    onPaste(text);
+    const preview = text.length > 60 ? text.slice(0, 60) + '…' : text;
+    setStatus(`Pegado: ${preview}`);
+  });
+
+  // Doble clic en el botón no debe abrir la edición de la celda.
+  btn.addEventListener('dblclick', e => e.stopPropagation());
+
+  td.appendChild(btn);
+  return td;
+}
+
 // Añade un botón de enlace al borde derecho de la celda.
 // Abre la URL sin querystring (todo lo que va desde "?") en una pestaña nueva.
 export function withOpenLink(td, getUrl) {

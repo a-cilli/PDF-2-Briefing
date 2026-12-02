@@ -11,6 +11,7 @@ const UI = {
 
 const ICON_ATTR = 'width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"';
 const COPY_ICON = `<svg ${ICON_ATTR}><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>`;
+const PASTE_ICON = `<svg ${ICON_ATTR}><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1"/></svg>`;
 const LINK_ICON = `<svg ${ICON_ATTR}><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>`;
 const CHANGE_ICON = `<svg ${ICON_ATTR}><path d="M3 12a9 9 0 0 1 15-6.7L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-15 6.7L3 16"/><path d="M3 21v-5h5"/></svg>`;
 const IMG_ICON = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="M21 15l-5-5L5 21"/></svg>`;
@@ -172,6 +173,7 @@ const visLinks = lang => `
       <div class="mk-gh">URL</div>
       <div class="mk-gc">
         <span class="mk-txt">Sofá Naomi</span>
+        <button class="copy-btn" tabindex="-1" type="button" style="right:36px">${PASTE_ICON}</button>
         <button class="copy-btn" tabindex="-1" type="button">${COPY_ICON}</button>
       </div>
       <div class="mk-gc">
@@ -182,18 +184,23 @@ const visLinks = lang => `
   </div>
   <div class="mk-caption">${T(lang, 'Editable: double-click Título or URL', 'Editable: doble clic en Título o URL')}</div>`;
 
+// Las mismas etiquetas que en Herramientas, cada grupo en una sola fila.
+const COL_NAMES = ['Activo', '#', 'SKU', 'ID en feed', 'Título', 'Nombre en feed', 'Precio original', 'Precio final', 'URL', 'Página'];
+
 const visFilters = () => `
   <div class="mock">
-    <div class="mk-bar">
-      <span class="chip">12 filas</span>
-      <span class="chip">10 activas</span>
-      <span class="chip warn">3 sin título</span>
-      <span class="chip multi-pending">2 Multimatch sin elegir</span>
-      <span class="chip multi-picked">4 Multimatch elegido</span>
+    <div class="mk-bar mk-oneline">
+      <span class="chip filterable on">102 filas</span>
+      <span class="chip">102 activas</span>
+      <span class="chip purple">0 manuales</span>
+      <span class="chip multi-pending">20 Multimatch sin elegir</span>
+      <span class="chip multi-picked">0 Multimatch elegido</span>
+      <span class="chip warn">13 sin título</span>
+      <span class="chip muted">1 sin match</span>
     </div>
-    <div class="mk-bar">
-      <label class="col-toggle"><input type="checkbox" checked tabindex="-1" /><span>Título</span></label>
-      <label class="col-toggle"><input type="checkbox" tabindex="-1" /><span>Precio final</span></label>
+    <div class="mk-bar mk-oneline">
+      ${COL_NAMES.map(n => `<label class="col-toggle"><input type="checkbox" checked tabindex="-1" /><span>${n}</span></label>`).join('')}
+      <span class="link-btn">Mostrar todas</span>
     </div>
   </div>`;
 
@@ -212,6 +219,24 @@ const visExport = lang => `
     <div class="mk-modal-foot"><span class="btn primary" tabindex="-1">Descargar Excel</span></div>
   </div>
   <div class="mk-caption">${T(lang, 'Click Exportar Excel to open this window', 'Haz clic en Exportar Excel para abrir esta ventana')}</div>`;
+
+const visSections = lang => `
+  <div class="mock mk-modal">
+    <div class="mk-modal-head"><strong>Crear secciones</strong><span>×</span></div>
+    <div class="mk-modal-sec">
+      <table class="sections-table" style="margin:0 auto">
+        <colgroup><col class="c-sec-page" /><col class="c-sec-name" /></colgroup>
+        <thead><tr><th>Página</th><th>Sección en Horizon</th></tr></thead>
+        <tbody>
+          <tr><td class="sec-page">1</td><td class="sec-cell"><input type="text" value="Salas" tabindex="-1" readonly /></td></tr>
+          <tr><td class="sec-page">2</td><td class="sec-cell"><input type="text" value="Salas" tabindex="-1" readonly /></td></tr>
+          <tr><td class="sec-page">3</td><td class="sec-cell"><input type="text" value="Comedores" tabindex="-1" readonly /><span class="fill-handle" style="opacity:1"></span></td></tr>
+          <tr class="fill-target"><td class="sec-page">4</td><td class="sec-cell"><input type="text" value="" tabindex="-1" readonly /></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <div class="mk-caption">${T(lang, 'Drag the square in the corner down to copy the value', 'Arrastra el cuadrito de la esquina hacia abajo para copiar el valor')}</div>`;
 
 const visFeedCheck = lang => `
   <div class="mock">
@@ -269,14 +294,24 @@ const PAGES = [
     body: {
       en: `
         <ol>
-          <li>Start the feed server: run <code>py feed_server.py</code> in the terminal and leave it open.</li>
+          <li>Start the feed server: open a terminal in the project folder, run the command for your system, and leave it open. Click a command to copy it.
+            <ul>
+              <li><strong>Windows:</strong> <code class="help-copy-link" data-copy="py feed_server.py" title="Copy">py feed_server.py</code></li>
+              <li><strong>Mac:</strong> <code class="help-copy-link" data-copy="python3 feed_server.py" title="Copy">python3 feed_server.py</code></li>
+            </ul>
+          </li>
           <li>Open the app with Live Server: right-click <code>index.html</code> and choose "Open with Live Server".</li>
           <li>Drag your PDF onto the start screen, or click to choose it.</li>
         </ol>
         <p>You can upload the PDF while the feed is still loading. The app waits for the feed before showing the table, and the <strong>Feed listo</strong> (Feed ready) pill shows whether the feed is ready.</p>`,
       es: `
         <ol>
-          <li>Inicia el servidor del feed: ejecuta <code>py feed_server.py</code> en la terminal y déjala abierta.</li>
+          <li>Inicia el servidor del feed: abre una terminal en la carpeta del proyecto, ejecuta el comando de tu sistema y déjala abierta. Haz clic en un comando para copiarlo.
+            <ul>
+              <li><strong>Windows:</strong> <code class="help-copy-link" data-copy="py feed_server.py" title="Copiar">py feed_server.py</code></li>
+              <li><strong>Mac:</strong> <code class="help-copy-link" data-copy="python3 feed_server.py" title="Copiar">python3 feed_server.py</code></li>
+            </ul>
+          </li>
           <li>Abre la aplicación con Live Server: haz clic derecho sobre <code>index.html</code> y elige "Open with Live Server".</li>
           <li>Arrastra tu PDF a la pantalla de inicio, o haz clic para elegirlo.</li>
         </ol>
@@ -299,7 +334,8 @@ const PAGES = [
           <li><strong>Lilac:</strong> manual row you added.</li>
           <li><strong>Gray, struck through:</strong> deactivated. It won't be exported.</li>
         </ul>
-        <p>Double-click a title, SKU, or page to edit it. Press Enter to save or Escape to cancel.</p>`,
+        <p>Double-click a title, SKU, or page to edit it. Press Enter to save or Escape to cancel.</p>
+        <p><strong>PDF preview:</strong> drag the line between the preview and the table to resize it (minimum 154 px). If you drag it narrower, the preview turns red: let go and it collapses into a thin column. Click <strong>›</strong> at the top of that column to open it again.</p>`,
       es: `
         <p>Cada fila es un producto. Usa la casilla de <strong>Activo</strong> para incluir o excluir una fila. Haz clic en el número de fila para ir a ese producto en la vista previa del PDF.</p>
         <p>Colores de las filas:</p>
@@ -311,7 +347,8 @@ const PAGES = [
           <li><strong>Lila:</strong> fila manual que agregaste.</li>
           <li><strong>Gris tachado:</strong> desactivada. No se exporta.</li>
         </ul>
-        <p>Haz doble clic en un título, SKU o página para editarlo. Enter guarda y Escape cancela.</p>`
+        <p>Haz doble clic en un título, SKU o página para editarlo. Enter guarda y Escape cancela.</p>
+        <p><strong>Vista previa del PDF:</strong> arrastra la línea entre la vista previa y la tabla para cambiar su ancho (mínimo 154 px). Si la arrastras más angosta, la vista previa se pinta de rojo: al soltar se colapsa en una columna delgada. Haz clic en <strong>›</strong>, arriba de esa columna, para volver a abrirla.</p>`
     },
     visual: visRows
   },
@@ -381,11 +418,11 @@ const PAGES = [
     title: { en: 'Links, copy buttons, and editable columns', es: 'Enlaces, copiar y columnas editables' },
     body: {
       en: `
-        <p>Hover over a title or feed name to see the <strong>copy</strong> button. Hover over a URL to see the <strong>link</strong> button, which opens the product page in a new tab without the query string.</p>
+        <p>Hover over a title or feed name to see the <strong>copy</strong> button. On the <strong>Título</strong> (Title) column, a <strong>paste</strong> button also appears: it replaces the title with the text on your clipboard. The browser may ask for permission to read the clipboard the first time. Hover over a URL to see the <strong>link</strong> button, which opens the product page in a new tab without the query string.</p>
         <p><strong>Editable columns:</strong> Title and URL can be edited in every row. Double-click the cell, type, then press Enter to save or Escape to cancel. In manual rows, SKU and Page can be edited as well. ID en feed, Nombre en feed, and the prices are read-only.</p>
         <p>Type a UTM in the <strong>UTM</strong> field in <strong>Herramientas</strong> (Tools), for example <code>utm_source=ig</code>. It is added to every URL in orange, and it is included in the Excel export. The saved URL doesn't change, and the link button never includes the UTM.</p>`,
       es: `
-        <p>Pasa el mouse sobre un título o nombre en feed para ver el botón de <strong>copiar</strong>. Pasa el mouse sobre una URL para ver el botón de <strong>enlace</strong>, que abre la página del producto en una pestaña nueva sin el querystring.</p>
+        <p>Pasa el mouse sobre un título o nombre en feed para ver el botón de <strong>copiar</strong>. En la columna <strong>Título</strong> también aparece un botón de <strong>pegar</strong>: reemplaza el título por el texto que tengas en el portapapeles. La primera vez el navegador puede pedir permiso para leer el portapapeles. Pasa el mouse sobre una URL para ver el botón de <strong>enlace</strong>, que abre la página del producto en una pestaña nueva sin el querystring.</p>
         <p><strong>Columnas editables:</strong> Título y URL se pueden editar en todas las filas. Haz doble clic en la celda, escribe y luego presiona Enter para guardar o Escape para cancelar. En las filas manuales también se pueden editar SKU y Página. ID en feed, Nombre en feed y los precios son solo de lectura.</p>
         <p>Escribe un UTM en el campo <strong>UTM</strong> en <strong>Herramientas</strong>, por ejemplo <code>utm_source=ig</code>. Se agrega a cada URL en naranja y se incluye en la exportación a Excel. La URL guardada no cambia, y el botón de enlace nunca incluye el UTM.</p>`
     },
@@ -422,7 +459,8 @@ const PAGES = [
           <li><strong>Solo la 1ª</strong> (Only the 1st): keeps only the first image of each product.</li>
           <li><strong>Solo la 2ª</strong> (Only the 2nd): keeps only the second image of each product. Products with one image end with none active.</li>
         </ul>
-        <p><strong>Capturar y descargar ZIP</strong> (Capture and download ZIP) takes a screenshot of each active image at the largest size that fits your window, and downloads them as a ZIP. Chrome will ask you to share the current tab once. Keep the tab visible during the capture. Images come out at the size they appear on screen, so maximize your window for the best result.</p>`,
+        <p><strong>Capturar y descargar ZIP</strong> (Capture and download ZIP) takes a screenshot of each active image at the largest size that fits your window, and downloads them as a ZIP. Chrome will ask you to share the current tab once. Keep the tab visible during the capture. Images come out at the size they appear on screen, so maximize your window for the best result.</p>
+        <p>Each file is named with the feed ID only, for example <code>pm-4218043.png</code>. If a product has more than one active image, only the first one goes into the ZIP, so use <strong>Solo la 1ª</strong> or <strong>Solo la 2ª</strong> to choose which one.</p>`,
       es: `
         <p>En <strong>Herramientas → Imágenes</strong> estos botones actúan sobre todos los productos a la vez:</p>
         <ul>
@@ -431,7 +469,8 @@ const PAGES = [
           <li><strong>Solo la 1ª:</strong> deja activa solo la primera imagen de cada producto.</li>
           <li><strong>Solo la 2ª:</strong> deja activa solo la segunda imagen de cada producto. Los productos con una sola imagen quedan sin ninguna activa.</li>
         </ul>
-        <p><strong>Capturar y descargar ZIP</strong> toma una captura de cada imagen activa al tamaño más grande que quepa en tu ventana y descarga todas en un ZIP. Chrome te pedirá compartir la pestaña actual una sola vez. Mantén la pestaña visible durante la captura. Las imágenes salen con el tamaño que se ve en pantalla, así que maximiza la ventana para mejores resultados.</p>`
+        <p><strong>Capturar y descargar ZIP</strong> toma una captura de cada imagen activa al tamaño más grande que quepa en tu ventana y descarga todas en un ZIP. Chrome te pedirá compartir la pestaña actual una sola vez. Mantén la pestaña visible durante la captura. Las imágenes salen con el tamaño que se ve en pantalla, así que maximiza la ventana para mejores resultados.</p>
+        <p>Cada archivo se llama solo con el ID del feed, por ejemplo <code>pm-4218043.png</code>. Si un producto tiene más de una imagen activa, solo la primera entra al ZIP; usa <strong>Solo la 1ª</strong> o <strong>Solo la 2ª</strong> para elegir cuál.</p>`
     },
     visual: visImageTools
   },
@@ -476,15 +515,40 @@ const PAGES = [
     title: { en: 'Exporting to Excel', es: 'Exportar a Excel' },
     body: {
       en: `
-        <p>Click <strong>Exportar Excel</strong> (Export Excel). In the window that opens, choose which columns to include: SKU is always included, plus Title, Chapter (page number), and Link. Then click <strong>Descargar Excel</strong> (Download Excel).</p>
+        <p>Click <strong>Exportar Excel</strong> (Export Excel). In the window that opens, choose which columns to include: SKU is always included, plus Title, Chapter, and Link. Then click <strong>Descargar Excel</strong> (Download Excel).</p>
+        <p>Chapter (<code>section</code>) uses the Horizon section you wrote for the product's page in <strong>Crear secciones</strong> (next page). Pages without a section export the page number.</p>
         <p>Only active rows are exported. Multimatch rows you never chose are exported with the PDF code as <code>product_id</code>, so you can find and fix them.</p>
         <p>The file always ends with three empty columns, <code>splash_type</code>, <code>cta_type</code>, and <code>packshot_type</code>, ready to fill in by hand.</p>`,
       es: `
-        <p>Haz clic en <strong>Exportar Excel</strong>. En la ventana que se abre, elige qué columnas incluir: SKU siempre va incluido, además de Título, Capítulo (número de página) y Link. Luego haz clic en <strong>Descargar Excel</strong>.</p>
+        <p>Haz clic en <strong>Exportar Excel</strong>. En la ventana que se abre, elige qué columnas incluir: SKU siempre va incluido, además de Título, Capítulo y Link. Luego haz clic en <strong>Descargar Excel</strong>.</p>
+        <p>Capítulo (<code>section</code>) usa la sección de Horizon que escribiste para la página del producto en <strong>Crear secciones</strong> (página siguiente). Las páginas sin sección exportan el número de página.</p>
         <p>Solo se exportan las filas activas. Las filas multimatch que nunca se eligieron se exportan con el código del PDF como <code>product_id</code>, para que las encuentres y corrijas.</p>
         <p>El archivo siempre termina con tres columnas vacías, <code>splash_type</code>, <code>cta_type</code> y <code>packshot_type</code>, listas para completar a mano.</p>`
     },
     visual: visExport
+  },
+  {
+    // 12b: crear secciones
+    title: { en: 'Creating sections', es: 'Crear secciones' },
+    body: {
+      en: `
+        <p>Click <strong>Crear secciones</strong> (Create sections), next to <strong>Exportar Excel</strong>. The window lists every page of the PDF with an empty <strong>Sección en Horizon</strong> (Horizon section) cell next to it.</p>
+        <ul>
+          <li>Click a cell and type. <strong>Enter</strong> or <strong>↓ ↑</strong> move between cells.</li>
+          <li>Hover a cell to see a small square in its bottom right corner. Drag it down to copy that value into the cells below, like in Excel.</li>
+          <li>Values are kept while the page is open. They are cleared when you load another PDF or reload the page.</li>
+        </ul>
+        <p>When you export, each product's Chapter (<code>section</code>) is the section of its page. Pages left empty export the page number.</p>`,
+      es: `
+        <p>Haz clic en <strong>Crear secciones</strong>, al lado de <strong>Exportar Excel</strong>. La ventana lista cada página del PDF con una celda vacía de <strong>Sección en Horizon</strong> al lado.</p>
+        <ul>
+          <li>Haz clic en una celda y escribe. <strong>Enter</strong> o <strong>↓ ↑</strong> cambian de celda.</li>
+          <li>Pasa el mouse sobre una celda para ver un cuadrito en la esquina inferior derecha. Arrástralo hacia abajo para copiar ese valor en las celdas de abajo, como en Excel.</li>
+          <li>Los valores se mantienen mientras la página está abierta. Se borran al cargar otro PDF o al recargar la página.</li>
+        </ul>
+        <p>Al exportar, el Capítulo (<code>section</code>) de cada producto es la sección de su página. Las páginas vacías exportan el número de página.</p>`
+    },
+    visual: visSections
   },
   {
     // 13: página de revisión de ID
@@ -623,16 +687,18 @@ export function initHelp() {
 
   // Enlace "aquí" de la primera página: copia la URL del feed al portapapeles.
   els.body.addEventListener('click', async e => {
-    const link = e.target.closest('[data-copy-feed]');
+    // data-copy-feed copia la URL del feed; data-copy="texto" copia ese texto (p. ej. un comando).
+    const link = e.target.closest('[data-copy-feed], [data-copy]');
     if (!link) return;
     e.preventDefault();
+    const text = link.dataset.copy ?? FEED_URL;
     try {
-      await navigator.clipboard.writeText(FEED_URL);
+      await navigator.clipboard.writeText(text);
       const original = link.textContent;
       link.textContent = UI[lang].copied;
       setTimeout(() => { if (link.isConnected) link.textContent = original; }, 1500);
     } catch {
-      window.prompt('', FEED_URL);
+      window.prompt('', text);
     }
   });
 

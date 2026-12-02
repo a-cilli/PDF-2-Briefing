@@ -201,12 +201,14 @@ The catalog pages appear on the left. Each code found has a box with its row num
 
 - **Click a row number** to scroll the preview to that product.
 - **Click a box** to scroll the table to that row.
-- **Drag the gray line** between the preview and the table to resize them.
+- **Drag the gray line** between the preview and the table to resize them. The minimum width is 154 px.
+- **Collapse the preview:** drag the line narrower than 154 px. The preview turns red while you drag. Let go and it collapses into a 20 px column. Click **›** at the top of that column to open it again at 154 px. The collapsed state is not saved; reloading opens it again.
 
 #### 5. Editing and buttons
 
 - **Double-click** the title to change it. Enter saves, Escape cancels.
 - **Copy button** appears when you hover over the title or the feed name.
+- **Paste button** appears next to the copy button in the **Título** column. It replaces the title with the text on your clipboard (line breaks become spaces). The browser may ask for clipboard permission the first time.
 - **Link button** appears when you hover over the URL. It opens the product page in a new tab without the query string. The UTM is never included.
 - In manual rows you can also edit the SKU and the page.
 
@@ -297,7 +299,9 @@ This button does not download the original feed images. It takes a screenshot of
 1. Click **Capturar y descargar ZIP**.
 2. Chrome shows a screen-sharing prompt. Confirm with **Share**. It is asked once per capture.
 3. The screen darkens and each image appears alone, as large as fits the window, with the progress in the top left.
-4. The browser downloads **Imagenes Briefing.zip** with files named like `421804 - 1.png`.
+4. The browser downloads **Imagenes Briefing.zip** with files named with the feed ID only, like `pm-4218043.png`.
+
+If a product has more than one active image, only the first one is included (they would share the same name). Use **Solo la 1ª** or **Solo la 2ª** to choose which one.
 
 Keep in mind:
 
@@ -309,6 +313,7 @@ Keep in mind:
 #### 11. Links, copy buttons, and UTM
 
 - **Copy button:** hover over a title or feed name.
+- **Paste button:** hover over a title. It replaces the title with the clipboard text.
 - **Link button:** hover over a URL. It opens the product page in a new tab without the query string.
 - **UTM:** type it in the top field, for example `utm_source=ig`. It is added to every URL in orange and included in the Excel export. The saved URL doesn't change.
 
@@ -323,8 +328,20 @@ In **Columnas en tabla**, hiding a column only changes what you see. The Excel f
 #### 13. Export to Excel
 
 1. Click **Exportar Excel**.
-2. Choose which columns to include: **SKU** (always), **Título**, **Capítulo** (page number), and **Link**.
+2. Choose which columns to include: **SKU** (always), **Título**, **Capítulo**, and **Link**.
 3. Click **Descargar Excel**.
+
+**Capítulo** (`section`) uses the Horizon section written for the product's page in **Crear secciones**. If that page has no section, it exports the page number.
+
+##### Crear secciones
+
+The **Crear secciones** button sits next to **Exportar Excel**. It opens a window with one row per PDF page:
+
+- **Página:** page number, from 1 to the last page. Not editable.
+- **Sección en Horizon:** empty by default. Click a cell and type. **Enter** or **↓ ↑** move between cells.
+- **Fill down:** hover a cell to see a small square in its bottom right corner. Drag it down to copy that value into the cells below, like in Excel.
+
+Values are kept in memory only (not saved in the browser). They are cleared when you load another PDF or reload the page.
 
 The file is named **Briefing File.xlsx**. Only active rows are exported. Multimatch rows that were never chosen export with the PDF code as `product_id`, so you can see them and fix them later.
 
@@ -378,6 +395,9 @@ Use `py feed_server.py` on Windows. To remove the placeholder, go to **Settings 
 **The application looks unstyled or doesn't respond.**
 Make sure you opened it with Live Server, not by double-clicking.
 
+**After an update, something looks or behaves like the old version.**
+The browser is using cached files. Reload with **Ctrl + F5**. If you change `styles.css`, also raise the number in `styles.css?v=…` in `index.html`.
+
 **The feed data is outdated.**
 The server refreshes the feed every 24 hours. To force an update, restart `feed_server.py`.
 
@@ -401,8 +421,11 @@ This project is provided without official support. If you want to change somethi
 - **Table logic and multimatch rows:** `js/ui/table.js`
 - **Selection of multimatch window:** `js/ui/quick.js`
 - **Feed matching and candidate lists:** `js/feed/lookup.js` and `feed_server.py`
-- **Copy and link buttons:** `js/ui/buttons.js`
+- **Copy, paste, and link buttons:** `js/ui/buttons.js`
 - **Images, photo selection mode, and ZIP capture:** `js/ui/images.js`
+- **Crear secciones window:** `js/ui/sections.js`
+- **PDF preview, divider, and collapse:** `js/ui/preview.js` (minimum width in `js/config.js`, `SIDEBAR_MIN`)
+- **Excel export:** `js/export/excel.js`
 - **Help window, its pages, and its language:** `js/ui/help.js`
 - **Upload flow and waiting for the feed:** `js/ui/upload.js` and `js/feed/status.js`
 - **Feed check page:** `feed-check.html`
@@ -613,12 +636,14 @@ A la izquierda aparecen las páginas del catálogo. Cada código encontrado tien
 
 - **Haz clic en el número de una fila** para desplazar la vista previa a ese producto.
 - **Haz clic en un recuadro** para desplazar la tabla a esa fila.
-- **Arrastra la línea gris** entre la vista previa y la tabla para cambiar su tamaño.
+- **Arrastra la línea gris** entre la vista previa y la tabla para cambiar su tamaño. El ancho mínimo es 154 px.
+- **Colapsar la vista previa:** arrastra la línea a menos de 154 px. La vista previa se pinta de rojo mientras arrastras. Al soltar se colapsa en una columna de 20 px. Haz clic en **›**, arriba de esa columna, para abrirla otra vez a 154 px. El estado colapsado no se guarda; al recargar vuelve a abrirse.
 
 #### 5. Editar y botones
 
 - **Doble clic** en el título para cambiarlo. Enter guarda, Escape cancela.
 - **Botón de copiar** al pasar el mouse sobre el título o el nombre del feed.
+- **Botón de pegar** al lado del de copiar, en la columna **Título**. Reemplaza el título por el texto del portapapeles (los saltos de línea pasan a ser espacios). La primera vez el navegador puede pedir permiso para leer el portapapeles.
 - **Botón de enlace** al pasar el mouse sobre la URL. Abre la página del producto en una pestaña nueva, sin el querystring. El UTM nunca se incluye.
 - En las filas manuales también puedes editar el SKU y la página.
 
@@ -709,7 +734,9 @@ Este botón no descarga las imágenes originales del feed. Toma una captura de c
 1. Haz clic en **Capturar y descargar ZIP**.
 2. Chrome muestra un aviso para compartir pantalla. Confirma con **Compartir**. Solo se pide una vez por captura.
 3. La pantalla se oscurece y cada imagen aparece sola, lo más grande que cabe en la ventana, con el progreso arriba a la izquierda.
-4. El navegador descarga **Imagenes Briefing.zip** con archivos llamados `421804 - 1.png`.
+4. El navegador descarga **Imagenes Briefing.zip** con archivos llamados solo con el ID del feed, por ejemplo `pm-4218043.png`.
+
+Si un producto tiene más de una imagen activa, solo se incluye la primera (tendrían el mismo nombre). Usa **Solo la 1ª** o **Solo la 2ª** para elegir cuál.
 
 Ten en cuenta:
 
@@ -721,6 +748,7 @@ Ten en cuenta:
 #### 11. Enlaces, botones de copiar y UTM
 
 - **Botón de copiar:** pasa el mouse sobre un título o nombre del feed.
+- **Botón de pegar:** pasa el mouse sobre un título. Reemplaza el título por el texto del portapapeles.
 - **Botón de enlace:** pasa el mouse sobre una URL. Abre la página del producto en una pestaña nueva, sin el querystring.
 - **UTM:** escríbelo en el campo de arriba, por ejemplo `utm_source=ig`. Se agrega a cada URL en naranja y se incluye en la exportación a Excel. La URL guardada no cambia.
 
@@ -735,8 +763,20 @@ En **Columnas en tabla**, ocultar una columna solo cambia la vista. El archivo d
 #### 13. Exportar a Excel
 
 1. Haz clic en **Exportar Excel**.
-2. Elige qué columnas incluir: **SKU** (siempre), **Título**, **Capítulo** (número de página) y **Link**.
+2. Elige qué columnas incluir: **SKU** (siempre), **Título**, **Capítulo** y **Link**.
 3. Haz clic en **Descargar Excel**.
+
+**Capítulo** (`section`) usa la sección de Horizon escrita para la página del producto en **Crear secciones**. Si esa página no tiene sección, se exporta el número de página.
+
+##### Crear secciones
+
+El botón **Crear secciones** está al lado de **Exportar Excel**. Abre una ventana con una fila por página del PDF:
+
+- **Página:** número de página, de la 1 a la última. No se puede editar.
+- **Sección en Horizon:** vacía por defecto. Haz clic en una celda y escribe. **Enter** o **↓ ↑** cambian de celda.
+- **Rellenar hacia abajo:** pasa el mouse sobre una celda para ver un cuadrito en la esquina inferior derecha. Arrástralo hacia abajo para copiar ese valor en las celdas de abajo, como en Excel.
+
+Los valores se guardan solo en memoria (no en el navegador). Se borran al cargar otro PDF o al recargar la página.
 
 El archivo se llama **Briefing File.xlsx**. Solo se exportan las filas activas. Las filas multimatch que nunca se eligieron se exportan con el código del PDF como `product_id`, para que las veas y corrijas después.
 
@@ -790,6 +830,9 @@ En Windows usa `py feed_server.py`. Para quitar el atajo, ve a **Configuración 
 **La aplicación se ve sin estilos o no responde.**
 Asegúrate de abrirla con Live Server, no con doble clic.
 
+**Después de una actualización, algo se ve o funciona como la versión anterior.**
+El navegador usa archivos guardados en caché. Recarga con **Ctrl + F5**. Si cambias `styles.css`, sube también el número de `styles.css?v=…` en `index.html`.
+
 **Los datos del feed están viejos.**
 El servidor actualiza el feed cada 24 horas. Para forzar la actualización, reinicia `feed_server.py`.
 
@@ -813,8 +856,11 @@ Este proyecto se entrega sin soporte oficial. Si quieres cambiar algo:
 - **Lógica de la tabla y filas multimatch:** `js/ui/table.js`
 - **Ventana de selección de multimatch:** `js/ui/quick.js`
 - **Coincidencias del feed y listas de opciones:** `js/feed/lookup.js` y `feed_server.py`
-- **Botones de copiar y de enlace:** `js/ui/buttons.js`
+- **Botones de copiar, pegar y enlace:** `js/ui/buttons.js`
 - **Imágenes, modo selección y captura en ZIP:** `js/ui/images.js`
+- **Ventana Crear secciones:** `js/ui/sections.js`
+- **Vista previa del PDF, divisor y colapso:** `js/ui/preview.js` (ancho mínimo en `js/config.js`, `SIDEBAR_MIN`)
+- **Exportación a Excel:** `js/export/excel.js`
 - **Ventana de ayuda, sus páginas e idioma:** `js/ui/help.js`
 - **Flujo de subida y espera del feed:** `js/ui/upload.js` y `js/feed/status.js`
 - **Página de revisión de ID:** `feed-check.html`

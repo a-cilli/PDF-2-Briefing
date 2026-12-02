@@ -1,5 +1,5 @@
 import { sidebar, resizer } from "./dom.js";
-import { SIDEBAR_MIN, SIDEBAR_MAX } from "../config.js";
+import { SIDEBAR_MIN, SIDEBAR_RAIL } from "../config.js";
 import { setStatus } from "./toast.js";
 
 let flashTimer = null;
@@ -107,27 +107,52 @@ export function focusRow(r) {
   }, 400);
 }
 
+const setSidebarWidth = (w) =>
+  document.documentElement.style.setProperty("--sidebar-w", `${Math.round(w)}px`);
+
+// Colapsada: solo se ve una columna de 20 px con el botón para abrir.
+// El estado vive en memoria (clase en .content); no se guarda en el navegador.
+// Se muestra/oculta con style.display (no solo CSS) para que nunca convivan la columna y la vista previa.
+const rail = document.getElementById("sidebarRail");
+
+function setCollapsed(on) {
+  sidebar.parentElement.classList.toggle("sidebar-collapsed", on);
+  rail.style.display = on ? "flex" : "none";
+  sidebar.style.display = on ? "none" : "";
+  resizer.style.display = on ? "none" : "";
+  if (!on) setSidebarWidth(SIDEBAR_MIN);
+}
+
 // Divisor arrastrable entre la vista previa y la tabla.
+// Por debajo del mínimo la vista previa se marca en rojo: al soltar, se colapsa.
 export function initResizer() {
+  document
+    .getElementById("sidebarOpen")
+    .addEventListener("click", () => setCollapsed(false));
+
   resizer.addEventListener("pointerdown", (e) => {
     e.preventDefault();
     resizer.setPointerCapture(e.pointerId);
     resizer.classList.add("dragging");
     const startX = e.clientX;
     const startW = sidebar.getBoundingClientRect().width;
+    let collapsing = false;
 
     const onMove = (ev) => {
       const maxW = window.innerWidth - 360; // deja al menos 360 px para la tabla
-      const w = Math.min(
-        maxW,
-        Math.max(SIDEBAR_MIN, startW + (ev.clientX - startX)),
-      );
-      document.documentElement.style.setProperty(
-        "--sidebar-w",
-        `${Math.round(w)}px`,
-      );
+      const raw = startW + (ev.clientX - startX);
+      collapsing = raw < SIDEBAR_MIN;
+      const w = collapsing
+        ? Math.max(SIDEBAR_RAIL, raw)
+        : Math.min(maxW, raw);
+      sidebar.classList.toggle("will-collapse", collapsing);
+      resizer.classList.toggle("will-collapse", collapsing);
+      setSidebarWidth(w);
     };
     const onUp = () => {
+      sidebar.classList.remove("will-collapse");
+      resizer.classList.remove("will-collapse");
+      if (collapsing) setCollapsed(true);
       resizer.classList.remove("dragging");
       resizer.removeEventListener("pointermove", onMove);
       resizer.removeEventListener("pointerup", onUp);

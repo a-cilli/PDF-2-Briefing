@@ -2,6 +2,8 @@
 export const state = {
   rows: [],                 // filas de la tabla: automáticas (del PDF) y manuales
   lastName: 'catalogo',     // nombre del PDF sin extensión
+  numPages: 0,              // número de páginas del PDF cargado
+  sections: {},             // Sección en Horizon por página: { [página]: valor } (solo en memoria)
   activeFilter: 'all',      // filtro activo de la tabla
   hiddenCols: new Set(),    // columnas ocultas en la tabla (solo vista; no afecta al Excel)
   utm: '',                  // parámetros UTM que se añaden a las URLs

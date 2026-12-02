@@ -24,6 +24,8 @@ export async function handleFile(file) {
   try {
     state.lastName = file.name.replace(/\.pdf$/i, '');
     const doc = await readPdf(file, msg => (progressText.textContent = msg));
+    state.numPages = doc.numPages;
+    state.sections = {};
 
     progressText.textContent = 'Buscando códigos y títulos…';
     const result = extract(doc);

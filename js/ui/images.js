@@ -380,9 +380,9 @@ async function captureAndZip() {
   const seen = new Set();
   for (const r of state.rows) {
     if (!r.feedId || !hasImages(r)) continue;
-    r.images.forEach((it, i) => {
+    r.images.forEach(it => {
       if (!it.on) return;
-      const name = `${r.feedId} - ${i + 1}.png`;
+      const name = `${r.feedId}.png`;
       if (seen.has(name)) return;
       seen.add(name);
       jobs.push({ name, url: it.url });

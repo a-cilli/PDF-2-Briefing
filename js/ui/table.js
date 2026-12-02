@@ -1,4 +1,5 @@
 import { tbody, openExportBtn } from './dom.js';
+import { syncSectionsButton } from './sections.js';
 import { state, requestRender } from '../state.js';
 import { applyCandidate } from '../feed/lookup.js';
 import { syncQuickButton } from './quick.js';
@@ -7,7 +8,7 @@ import { cell, fmt, isSoloSku, utmSuffix } from '../utils.js';
 import { FILTERS, renderSummary } from './filters.js';
 import { focusRow, refreshHits } from './preview.js';
 import { makeEditable } from './editable.js';
-import { withCopy, withOpenLink } from './buttons.js';
+import { withCopy, withOpenLink, withPaste } from './buttons.js';
 import { syncManualButton, resetManualCheck } from '../feed/manual.js';
 import { imgButtonCell, imageSubRow, syncImagesCart } from './images.js';
 
@@ -272,7 +273,7 @@ function buildRow(r, i) {
 
   // Título: doble clic para editar, botón de copiar al pasar el mouse.
   const titleTd = cell(r.title, r.titleFound ? '' : 'na');
-  makeEditable(titleTd, v => {
+  const setTitle = v => {
     if (v && v !== 'n/a') {
       r.title = v;
       r.titleFound = true;
@@ -281,8 +282,10 @@ function buildRow(r, i) {
       r.titleFound = false;
     }
     renderTable();
-  });
+  };
+  makeEditable(titleTd, setTitle);
   withCopy(titleTd, () => (r.titleFound ? r.title : ''));
+  withPaste(titleTd, setTitle);
 
   // Página (editable solo en manuales)
   const pageTd = cell(r.pages.join(', '));
@@ -438,6 +441,7 @@ export function renderTable() {
   syncImagesCart();
   syncQuickButton();
   openExportBtn.disabled = state.rows.length === 0;
+  syncSectionsButton();
 
   // Una fila manual recién creada abre su celda SKU para escribir.
   if (state.pendingCell) {

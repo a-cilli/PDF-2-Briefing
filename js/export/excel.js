@@ -6,6 +6,7 @@ import {
 } from '../config.js';
 import { setStatus } from '../ui/toast.js';
 import { finalUrl } from '../utils.js';
+import { sectionForPage } from '../ui/sections.js';
 
 const LINK_WIDTH = 60;
 const EXTRA_WIDTH = 22;
@@ -43,7 +44,10 @@ function buildExcelRows(columns) {
     for (const col of columns) out[col] = '';
     out.product_id = productId;
     if (exTitle.checked) out.header = r.titleFound ? r.title : '';
-    if (exChapter.checked) out.section = Number(r.pages?.[0]) || 1;
+    if (exChapter.checked) {
+      const page = Number(r.pages?.[0]) || 1;
+      out.section = sectionForPage(page) || page;
+    }
     if (exLink.checked) out.link = finalUrl(r.url, state.utm);
     return out;
   });

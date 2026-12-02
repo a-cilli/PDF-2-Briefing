@@ -23,7 +23,8 @@ export const SAME_ROW_TOL = 8;   // puntos verticales para considerar que dos c�
 
 // Vista previa
 export const THUMB_WIDTH = 1000;
-export const SIDEBAR_MIN = 180;
+export const SIDEBAR_MIN = 154;      // ancho mínimo abierta; por debajo, al soltar se colapsa
+export const SIDEBAR_RAIL = 20;      // ancho de la columna colapsada
 export const SIDEBAR_MAX = 700;
 
 // Tabla: número de columnas

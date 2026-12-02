@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Briefing File</title>
-    <link rel="stylesheet" href="styles.css" />
+    <link rel="stylesheet" href="styles.css?v=5" />
   </head>
   <body>
     <!-- Vista 1: subir PDF -->
@@ -109,11 +109,17 @@
             <button id="checkManual" class="btn manual-btn" disabled>Buscar manuales en feed</button>
             <button id="quickSel" class="btn multi-btn" type="button" disabled>Selección de multimatch</button>
           </div>
-          <button id="openExport" class="btn primary" disabled>Exportar Excel</button>
+          <div class="tools-actions-top">
+            <button id="openSections" class="btn" type="button" disabled>Crear secciones</button>
+            <button id="openExport" class="btn primary" disabled>Exportar Excel</button>
+          </div>
         </div>
       </section>
 
       <div class="content">
+        <div class="sidebar-rail card" id="sidebarRail" style="display: none">
+          <button type="button" id="sidebarOpen" class="sidebar-open" title="Abrir vista previa" aria-label="Abrir vista previa">›</button>
+        </div>
         <aside class="sidebar card" id="sidebar"></aside>
         <div class="resizer" id="resizer" title="Arrastra para cambiar el ancho"></div>
 
@@ -189,6 +195,32 @@
         <footer class="modal-foot">
           <button type="button" id="dlExcel" class="btn primary">Descargar Excel</button>
         </footer>
+      </div>
+    </div>
+
+    <!-- Modal: secciones en Horizon por página -->
+    <div id="sectionsModal" class="modal" hidden>
+      <div class="modal-backdrop" data-close></div>
+      <div class="modal-card card sections-card" role="dialog" aria-modal="true" aria-labelledby="sectionsTitle">
+        <header class="modal-head">
+          <h3 id="sectionsTitle">Crear secciones</h3>
+          <button type="button" class="icon-btn" data-close aria-label="Cerrar">×</button>
+        </header>
+        <div class="sections-scroll">
+          <table class="sections-table">
+            <colgroup>
+              <col class="c-sec-page" />
+              <col class="c-sec-name" />
+            </colgroup>
+            <thead>
+              <tr>
+                <th>Página</th>
+                <th>Sección en Horizon</th>
+              </tr>
+            </thead>
+            <tbody id="sectionsBody"></tbody>
+          </table>
+        </div>
       </div>
     </div>
 

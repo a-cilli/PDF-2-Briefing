@@ -12,6 +12,7 @@ import { initToolsToggle } from './ui/toolbar.js';
 import { initImages } from './ui/images.js';
 import { initHelp } from './ui/help.js';
 import { initQuick } from './ui/quick.js';
+import { initSections } from './ui/sections.js';
 
 hooks.render = renderTable;
 
@@ -27,4 +28,5 @@ initToolsToggle();
 initTableLayout();
 initImages();
 initQuick();
+initSections();
 startFeedStatus();

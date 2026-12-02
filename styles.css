@@ -586,6 +586,45 @@ body.modal-open { overflow: hidden; }
   bottom: 0;
 }
 
+/* Arrastrando por debajo del mínimo: aviso en rojo de que al soltar se colapsa */
+.resizer.will-collapse::after { background: #ef4444; }
+.sidebar.will-collapse {
+  overflow: hidden;
+  background: #fef2f2;
+  border-color: #fca5a5;
+  box-shadow: inset 0 0 0 2px #fca5a5;
+}
+.sidebar.will-collapse > * { opacity: 0.3; }
+
+/* Vista previa colapsada: columna de 20 px con el botón para abrir */
+.sidebar-rail { display: none; }
+.content.sidebar-collapsed .sidebar,
+.content.sidebar-collapsed .resizer { display: none; }
+.content.sidebar-collapsed .sidebar-rail {
+  display: flex;
+  flex: 0 0 20px;
+  width: 20px;
+  margin-right: 8px;
+  flex-direction: column;
+  align-items: center;
+  padding-top: 6px;
+  border-radius: 8px;
+  overflow: hidden;
+}
+.sidebar-open {
+  width: 16px;
+  height: 28px;
+  padding: 0;
+  border: none;
+  border-radius: 5px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1;
+}
+.sidebar-open:hover { background: var(--accent); color: #fff; }
+
 /* =====================================================================
    7. TABLA: ESTRUCTURA Y CELDAS
    Anchos: los calcula js/ui/table.js (layoutColumns).
@@ -845,6 +884,10 @@ td.copyable:hover .copy-btn,
   opacity: 1;
 }
 tr.inactive .copy-btn { text-decoration: none !important; color: #9ca3af; }
+
+/* Botón de pegar (Título): a la izquierda del de copiar cuando están los dos */
+td.copyable.has-two-btns { padding-right: 4.25rem; }
+.copy-btn.paste-btn.second { right: 36px; }
 
 /* =====================================================================
    10. UTM Y COLUMNA URL
@@ -1786,3 +1829,125 @@ tr.multi-row td {
   color: #9a4a0a;
 }
 .btn.multi-btn:hover:not(:disabled) { border-color: #e8893a; }
+/* Ambas filas de botones: cada botón ocupa la mitad del ancho */
+.tools-actions-top > .btn { flex: 1 1 0; min-width: 0; }
+
+/* =====================================================================
+   MODAL: CREAR SECCIONES
+   ===================================================================== */
+
+.sections-card {
+  width: max-content;
+  max-width: calc(100vw - 2rem);
+  max-height: min(350px, calc(100vh - 2rem));
+  overflow: hidden;
+}
+.sections-card .modal-head { gap: 1.5rem; }
+/* Sin padding arriba: el encabezado fijo queda pegado al borde y nada asoma por encima.
+   El padding lateral (45px) deja la tabla centrada con aire alrededor. */
+.sections-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 0 45px 1.25rem;
+}
+/* Anula el width: 100% de la tabla principal: columnas fijas de 48px y 126px.
+   separate (no collapse) para que los bordes del encabezado fijo se muevan con él. */
+.sections-table {
+  border-collapse: separate;
+  border-spacing: 0;
+  table-layout: fixed;
+  width: 174px;
+  margin: 0.75rem auto 0;
+  font-size: 13px;
+}
+.sections-table col.c-sec-page { width: 48px; }
+.sections-table col.c-sec-name { width: 126px; }
+.sections-table th {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  background: #f8f9fc;
+  padding: 0.45rem 0.4rem;
+  border: 0 solid var(--line);
+  border-width: 1px 1px 1px 0;
+  text-align: left;
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  line-height: 1.25;
+  color: var(--muted);
+  white-space: normal;
+  vertical-align: bottom;
+}
+.sections-table td {
+  border: 0 solid var(--line);
+  border-width: 0 1px 1px 0;
+  padding: 0;
+}
+.sections-table th:first-child,
+.sections-table td:first-child { border-left-width: 1px; }
+/* Tapa la franja de arriba cuando el encabezado está fijo */
+.sections-table thead th { box-shadow: 0 -0.75rem 0 #fff; }
+.sections-table .sec-page {
+  padding: 0.35rem 0.4rem;
+  background: #f8f9fc;
+  color: var(--muted);
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  user-select: none;
+}
+.sections-table .sec-cell { position: relative; }
+.sec-cell input {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  border: none;
+  outline: none;
+  background: transparent;
+  padding: 0.35rem 0.6rem;
+  font: inherit;
+  color: var(--ink);
+}
+.sec-cell:focus-within { box-shadow: inset 0 0 0 2px var(--accent); }
+.fill-handle {
+  position: absolute;
+  right: -1px;
+  bottom: -1px;
+  width: 7px;
+  height: 7px;
+  background: var(--accent);
+  border: 1px solid #fff;
+  cursor: crosshair;
+  opacity: 0;
+  z-index: 2;
+}
+.sec-cell:hover .fill-handle,
+.sec-cell:focus-within .fill-handle { opacity: 1; }
+.sections-table tr.fill-target .sec-cell {
+  background: var(--accent-soft);
+  box-shadow: inset 0 0 0 1px #a5adf0;
+}
+body.fill-dragging, body.fill-dragging * { cursor: crosshair !important; user-select: none; }
+
+/* Botones del panel de herramientas: un poco más pequeños y siempre en una sola línea */
+.tools-actions .btn {
+  font-size: 12px;
+  padding: 0.45rem 0.75rem;
+  white-space: nowrap;
+}
+.tools-actions-top { gap: 0.5rem; }
+
+/* Ayuda · Filtros y columnas: cada grupo de etiquetas en una sola fila, con texto pequeño */
+.mk-bar.mk-oneline { flex-wrap: nowrap; gap: 0.3rem; overflow-x: auto; }
+.mk-oneline > .chip,
+.mk-oneline > .col-toggle,
+.mk-oneline > .link-btn {
+  flex: none;
+  white-space: nowrap;
+  font-size: 10.5px;
+}
+.mk-oneline > .chip,
+.mk-oneline > .col-toggle { padding: 0.2rem 0.45rem; }
+.mk-oneline > .link-btn { margin-left: 0.3rem; }
