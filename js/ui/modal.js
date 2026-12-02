@@ -1,4 +1,5 @@
 import { exportModal, openExportBtn, dlExcelBtn } from './dom.js';
+import { isOptionDialogOpen, closeOptionDialog } from './extraOptions.js';
 
 export function openModal() {
   exportModal.hidden = false;
@@ -7,6 +8,7 @@ export function openModal() {
 }
 
 export function closeModal() {
+  closeOptionDialog();
   exportModal.hidden = true;
   document.body.classList.remove('modal-open');
   openExportBtn.focus();
@@ -19,6 +21,9 @@ export function initModal() {
     el.addEventListener('click', closeModal)
   );
   document.addEventListener('keydown', e => {
-    if (e.key === 'Escape' && !exportModal.hidden) closeModal();
+    if (e.key !== 'Escape' || exportModal.hidden) return;
+    // Escape cierra primero el sub-modal de opciones, si está abierto.
+    if (isOptionDialogOpen()) closeOptionDialog();
+    else closeModal();
   });
 }

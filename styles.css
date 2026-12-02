@@ -440,6 +440,129 @@ body.modal-open { overflow: hidden; }
 .check:has(input:checked) { background: var(--accent-soft); border-color: #c7cdf5; }
 .check:has(input:disabled) { opacity: 0.75; cursor: not-allowed; }
 
+/* Opciones avanzadas: enlace de texto, grupos de pills y sub-modal */
+.adv-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  margin-top: 0.75rem;
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--accent);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.adv-toggle:hover .adv-label { text-decoration: underline; }
+.adv-caret { display: inline-block; transition: transform 0.15s; }
+.adv-toggle[aria-expanded="true"] .adv-caret { transform: rotate(180deg); }
+
+.adv-groups { display: flex; flex-direction: column; gap: 0.9rem; }
+.adv-title { margin-bottom: 0.4rem; font-size: 12px; font-weight: 700; color: var(--ink); }
+.pills { display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem; }
+.pill {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  padding: 0.22rem 0.6rem;
+  border: 1px solid #ddd8fb;
+  border-radius: 999px;
+  background: #f3f1ff;
+  color: #4c3fb8;
+  font-size: 12px;
+  line-height: 1.4;
+}
+.pill.custom {
+  background: #e2dcff;
+  border-color: #c4b8fb;
+  color: #3b2ea3;
+}
+/* Botones de editar/borrar: fuera del flujo, bajo la pill. El contenedor recorta
+   desde el borde inferior de la pill, así el interior parece salir de detrás. */
+.pill-actions {
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  z-index: 3;
+  padding-top: 3px; /* puente para no perder el hover al bajar el ratón */
+  overflow: hidden;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+.pill-actions-inner {
+  display: flex;
+  align-items: center;
+  gap: 0.1rem;
+  padding: 2px;
+  border: 1px solid #c4b8fb;
+  border-radius: 999px;
+  background: #fff;
+  box-shadow: 0 4px 10px rgba(59, 46, 163, 0.15);
+  transform: translateY(-110%);
+  transition: transform 0.15s ease;
+}
+.pill.custom:hover .pill-actions,
+.pill.custom:focus-within .pill-actions { pointer-events: auto; }
+.pill.custom:hover .pill-actions-inner,
+.pill.custom:focus-within .pill-actions-inner { transform: translateY(0); }
+.pill-icon {
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: inherit;
+  font-size: 12px;
+  line-height: 18px;
+  cursor: pointer;
+}
+.pill-icon:hover { background: #f3f1ff; }
+.pill-add {
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: 1px dashed #b9adf7;
+  border-radius: 50%;
+  background: #fff;
+  color: #4c3fb8;
+  font-size: 15px;
+  line-height: 1;
+  cursor: pointer;
+}
+.pill-add:hover { background: #f3f1ff; border-style: solid; }
+
+.sub-modal {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  display: grid;
+  place-items: center;
+}
+.sub-modal-backdrop { position: absolute; inset: 0; background: rgba(15, 18, 30, 0.25); }
+.sub-modal-card {
+  position: relative;
+  width: min(340px, calc(100vw - 2rem));
+  padding: 1rem 1.1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.25);
+}
+.sub-modal-card h4 { margin: 0; font-size: 14px; }
+.sub-modal-card input {
+  padding: 0.5rem 0.65rem;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  font: inherit;
+  font-size: 13px;
+}
+.sub-modal-card input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-soft); }
+.opt-error { font-size: 12px; color: #b42318; }
+.sub-modal-foot { display: flex; justify-content: flex-end; gap: 0.5rem; }
+
 .modal-foot {
   display: flex;
   justify-content: flex-end;
@@ -1533,6 +1656,40 @@ tr.gap.locked:hover td {
   font-size: 14px;
 }
 .mk-modal-sec { padding: 0.8rem 1rem; }
+
+/* Hoja de Excel con desplegable (maqueta) */
+.mk-xl { padding-bottom: 150px; }
+.mk-xl .mk-grid { overflow: visible; border-radius: 4px; }
+.mk-xl .mk-gh { text-transform: none; letter-spacing: 0; font-size: 11px; color: var(--ink); background: #f3f4f6; }
+.mk-xl .mk-gc { min-height: 34px; font-size: 12px; }
+.mk-xl-sel {
+  position: relative;
+  justify-content: space-between;
+  outline: 2px solid #217346;
+  outline-offset: -2px;
+}
+.mk-xl-arrow {
+  width: 16px;
+  height: 16px;
+  border: 1px solid #c8c8c8;
+  background: #f3f3f3;
+  font-size: 10px;
+  line-height: 14px;
+  text-align: center;
+}
+.mk-xl-list {
+  position: absolute;
+  top: 100%;
+  left: -1px;
+  right: -1px;
+  z-index: 2;
+  border: 1px solid #c8c8c8;
+  background: #fff;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.12);
+  font-size: 12px;
+}
+.mk-xl-list div { padding: 2px 6px; }
+.mk-xl-list div.on { background: #217346; color: #fff; }
 .mk-modal-foot {
   display: flex;
   justify-content: flex-end;

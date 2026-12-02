@@ -7,10 +7,39 @@ import {
 import { setStatus } from '../ui/toast.js';
 import { finalUrl } from '../utils.js';
 import { sectionForPage } from '../ui/sections.js';
+import { allOptions } from './options.js';
 
 const LINK_WIDTH = 60;
 const EXTRA_WIDTH = 22;
+// Columnas de tipo: celdas vacías con desplegable (opciones en options.js).
 const EXTRA_COLUMNS = ['splash_type', 'cta_type', 'packshot_type'];
+const LISTS_SHEET = 'listas';
+const INLINE_LIMIT = 255; // Excel no admite listas en línea más largas.
+
+// Fórmula del desplegable de cada columna. Si la lista cabe se escribe en línea;
+// si no (o tiene comas o comillas) va a una hoja oculta y se referencia el rango.
+function buildValidations(wb) {
+  const formulas = {};
+  let listsWs = null;
+  EXTRA_COLUMNS.forEach((key, i) => {
+    const options = allOptions(key);
+    const inline = `"${options.join(',')}"`;
+    if (inline.length <= INLINE_LIMIT && !options.some(v => /[,"]/.test(v))) {
+      formulas[key] = inline;
+      return;
+    }
+    if (!listsWs) listsWs = wb.addWorksheet(LISTS_SHEET, { state: 'hidden' });
+    const col = listsWs.getColumn(i + 1);
+    options.forEach((v, r) => { listsWs.getCell(r + 1, i + 1).value = v; });
+    const letter = col.letter;
+    formulas[key] = `${LISTS_SHEET}!$${letter}$1:$${letter}$${options.length}`;
+  });
+  const out = {};
+  for (const key of EXTRA_COLUMNS) {
+    out[key] = { type: 'list', allowBlank: true, showErrorMessage: true, formulae: [formulas[key]] };
+  }
+  return out;
+}
 const BORDER_THIN = { style: 'thin', color: { argb: 'FF000000' } };
 const CELL_BORDER = { left: BORDER_THIN, right: BORDER_THIN };
 
@@ -91,6 +120,7 @@ async function downloadExcel() {
       c.border = CELL_BORDER;
     });
 
+    const validations = buildValidations(wb);
     data.forEach((rowData, i) => {
       const row = ws.addRow(rowData);
       const fill = solidFill(i % 2 === 0 ? STRIPE_FILL : WHITE_FILL);
@@ -100,6 +130,9 @@ async function downloadExcel() {
         c.alignment = { vertical: 'top' };
         c.border = CELL_BORDER;
       });
+      for (const col of EXTRA_COLUMNS) {
+        row.getCell(col).dataValidation = validations[col];
+      }
     });
 
     const buffer = await wb.xlsx.writeBuffer();

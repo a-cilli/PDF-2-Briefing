@@ -104,7 +104,7 @@ pdf-crawler/
     ├── utils.js
     ├── feed/           ← lookup.js, status.js, manual.js
     ├── pdf/            ← reader.js, card.js, layout.js
-    ├── export/         ← excel.js
+    ├── export/         ← excel.js, options.js
     └── ui/             ← table.js, quick.js, help.js, images.js, ...
 ```
 
@@ -345,7 +345,19 @@ Values are kept in memory only (not saved in the browser). They are cleared when
 
 The file is named **Briefing File.xlsx**. Only active rows are exported. Multimatch rows that were never chosen export with the PDF code as `product_id`, so you can see them and fix them later.
 
-The file always ends with three empty columns, **splash_type**, **cta_type**, and **packshot_type**, ready to fill in by hand.
+The file always ends with three columns, **splash_type**, **cta_type**, and **packshot_type**. Their cells start empty, and each one has a dropdown in Excel: click the cell and use the arrow to choose a value. Excel rejects values that aren't in the list.
+
+##### Opciones avanzadas (Ajustes adicionales)
+
+Click **Opciones avanzadas** under the column checkboxes to open **Ajustes adicionales**. It shows the options of each dropdown as pills:
+
+- **cta_type:** Clean /W Token, Plus /W Token, Blanco, Verde, Clean, Plus
+- **packshot_type:** Option-1, Option-2
+- **splash_type:** None, Oferta_01, Oferta_02, Nuevo, COLECCION_COMPLETA_01, COLECCION_COMPLETA_02, Transparente, Coppel_motos-01, Coppel_motos-03, Frio/Calor, Usa_tu_Credito, Entrega, Exclusivo, Garantia
+
+To add an option, click **+** at the end of a group, type it, and click **Añadir**. Options you add have a slightly darker color and appear after the built-in ones. Hover one to show **✎** (edit) and **×** (delete) below it. The built-in options can't be changed.
+
+Added options are saved in the browser (localStorage), so they are kept after reloading, but only in that browser. If a list gets too long for Excel to hold inline (255 characters) or an option has a comma or a quote, the export stores the list in a hidden sheet named **listas**.
 
 #### 14. Revisar ID (feed check page)
 
@@ -357,7 +369,7 @@ Click **Revisar ID** on the start screen or in the top bar. It opens a search pa
 
 #### 15. Help
 
-Click the **?** button to open the help window. It has 13 pages with visual examples of the buttons, rows, and windows.
+Click the **?** button to open the help window. It has 15 pages with visual examples of the buttons, rows, and windows.
 
 - The **?** button is on the start screen (top right) and in the top bar.
 - **EN** and **ES** at the top change the language. The choice is saved in the browser, and English is the default.
@@ -425,7 +437,7 @@ This project is provided without official support. If you want to change somethi
 - **Images, photo selection mode, and ZIP capture:** `js/ui/images.js`
 - **Crear secciones window:** `js/ui/sections.js`
 - **PDF preview, divider, and collapse:** `js/ui/preview.js` (minimum width in `js/config.js`, `SIDEBAR_MIN`)
-- **Excel export:** `js/export/excel.js`
+- **Excel export:** `js/export/excel.js` (dropdown options: `js/export/options.js`; Ajustes adicionales panel: `js/ui/extraOptions.js`)
 - **Help window, its pages, and its language:** `js/ui/help.js`
 - **Upload flow and waiting for the feed:** `js/ui/upload.js` and `js/feed/status.js`
 - **Feed check page:** `feed-check.html`
@@ -539,7 +551,7 @@ pdf-crawler/
     ├── utils.js
     ├── feed/           ← lookup.js, status.js, manual.js
     ├── pdf/            ← reader.js, card.js, layout.js
-    ├── export/         ← excel.js
+    ├── export/         ← excel.js, options.js
     └── ui/             ← table.js, quick.js, help.js, images.js, ...
 ```
 
@@ -780,7 +792,19 @@ Los valores se guardan solo en memoria (no en el navegador). Se borran al cargar
 
 El archivo se llama **Briefing File.xlsx**. Solo se exportan las filas activas. Las filas multimatch que nunca se eligieron se exportan con el código del PDF como `product_id`, para que las veas y corrijas después.
 
-El archivo siempre termina con tres columnas vacías, **splash_type**, **cta_type** y **packshot_type**, listas para completar a mano.
+El archivo siempre termina con tres columnas, **splash_type**, **cta_type** y **packshot_type**. Sus celdas empiezan vacías y cada una tiene un desplegable en Excel: haz clic en la celda y usa la flecha para elegir un valor. Excel rechaza los valores que no están en la lista.
+
+##### Opciones avanzadas (Ajustes adicionales)
+
+Haz clic en **Opciones avanzadas**, debajo de las casillas de columnas, para abrir **Ajustes adicionales**. Ahí aparecen las opciones de cada desplegable como pills:
+
+- **cta_type:** Clean /W Token, Plus /W Token, Blanco, Verde, Clean, Plus
+- **packshot_type:** Option-1, Option-2
+- **splash_type:** None, Oferta_01, Oferta_02, Nuevo, COLECCION_COMPLETA_01, COLECCION_COMPLETA_02, Transparente, Coppel_motos-01, Coppel_motos-03, Frio/Calor, Usa_tu_Credito, Entrega, Exclusivo, Garantia
+
+Para agregar una opción, haz clic en **+** al final de un grupo, escríbela y haz clic en **Añadir**. Las opciones que agregas tienen un color un poco más intenso y aparecen después de las de fábrica. Pasa el mouse sobre una para ver **✎** (editar) y **×** (borrar) debajo. Las opciones de fábrica no se pueden cambiar.
+
+Las opciones agregadas se guardan en el navegador (localStorage), así que se mantienen al recargar, pero solo en ese navegador. Si una lista es demasiado larga para que Excel la guarde en línea (255 caracteres) o una opción tiene una coma o comillas, la exportación guarda la lista en una hoja oculta llamada **listas**.
 
 #### 14. Revisar ID (página de revisión)
 
@@ -792,7 +816,7 @@ Haz clic en **Revisar ID** en la pantalla de inicio o en la barra superior. Se a
 
 #### 15. Ayuda
 
-Haz clic en el botón **?** para abrir la ventana de ayuda. Tiene 13 páginas con ejemplos visuales de botones, filas y ventanas.
+Haz clic en el botón **?** para abrir la ventana de ayuda. Tiene 15 páginas con ejemplos visuales de botones, filas y ventanas.
 
 - El botón **?** está en la pantalla de inicio (arriba a la derecha) y en la barra superior.
 - **EN** y **ES** en la parte superior cambian el idioma. La elección se guarda en el navegador. El inglés es el idioma por defecto.
@@ -860,7 +884,7 @@ Este proyecto se entrega sin soporte oficial. Si quieres cambiar algo:
 - **Imágenes, modo selección y captura en ZIP:** `js/ui/images.js`
 - **Ventana Crear secciones:** `js/ui/sections.js`
 - **Vista previa del PDF, divisor y colapso:** `js/ui/preview.js` (ancho mínimo en `js/config.js`, `SIDEBAR_MIN`)
-- **Exportación a Excel:** `js/export/excel.js`
+- **Exportación a Excel:** `js/export/excel.js` (opciones de los desplegables: `js/export/options.js`; panel Ajustes adicionales: `js/ui/extraOptions.js`)
 - **Ventana de ayuda, sus páginas e idioma:** `js/ui/help.js`
 - **Flujo de subida y espera del feed:** `js/ui/upload.js` y `js/feed/status.js`
 - **Página de revisión de ID:** `feed-check.html`

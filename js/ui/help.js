@@ -215,10 +215,45 @@ const visExport = lang => `
         <label class="check"><input type="checkbox" checked tabindex="-1" /><span>Capítulo<small>section</small></span></label>
         <label class="check"><input type="checkbox" checked tabindex="-1" /><span>Link<small>columna link · con UTM</small></span></label>
       </div>
+      <span class="adv-toggle" style="cursor:default"><span class="adv-label">Opciones avanzadas</span> <span class="adv-caret" style="transform:rotate(180deg)">▾</span></span>
+    </div>
+    <div class="mk-modal-sec" style="border-top:1px solid var(--line)">
+      <div class="modal-label">Ajustes adicionales</div>
+      <div class="adv-title">cta_type</div>
+      <div class="pills" style="padding-bottom:30px">
+        ${['Clean /W Token', 'Plus /W Token', 'Blanco', 'Verde', 'Clean', 'Plus'].map(v => `<span class="pill">${v}</span>`).join('')}
+        <span class="pill custom">Rojo<span class="pill-actions" style="pointer-events:none"><span class="pill-actions-inner" style="transform:none"><span class="pill-icon">✎</span><span class="pill-icon">×</span></span></span></span>
+        <span class="pill-add">+</span>
+      </div>
     </div>
     <div class="mk-modal-foot"><span class="btn primary" tabindex="-1">Descargar Excel</span></div>
   </div>
-  <div class="mk-caption">${T(lang, 'Click Exportar Excel to open this window', 'Haz clic en Exportar Excel para abrir esta ventana')}</div>`;
+  <div class="mk-caption">${T(lang, 'Rojo was added by hand: hover it to edit or delete it', 'Rojo se agregó a mano: pasa el mouse para editarla o borrarla')}</div>`;
+
+// Hoja de Excel con el desplegable abierto en cta_type.
+const visExcelDropdown = lang => `
+  <div class="mock mk-xl">
+    <div class="mk-grid" style="grid-template-columns:1fr 1.1fr 1.1fr 1.1fr">
+      <div class="mk-gh">product_id</div>
+      <div class="mk-gh">splash_type</div>
+      <div class="mk-gh">cta_type</div>
+      <div class="mk-gh">packshot_type</div>
+      <div class="mk-gc">421804</div>
+      <div class="mk-gc">Oferta_01</div>
+      <div class="mk-gc mk-xl-sel">
+        <span></span><span class="mk-xl-arrow">▾</span>
+        <div class="mk-xl-list">
+          ${['Clean /W Token', 'Plus /W Token', 'Blanco', 'Verde', 'Clean', 'Plus', 'Rojo'].map((v, i) => `<div${i === 2 ? ' class="on"' : ''}>${v}</div>`).join('')}
+        </div>
+      </div>
+      <div class="mk-gc"></div>
+      <div class="mk-gc">709021</div>
+      <div class="mk-gc"></div>
+      <div class="mk-gc"></div>
+      <div class="mk-gc"></div>
+    </div>
+  </div>
+  <div class="mk-caption">${T(lang, 'Cells start empty: click the arrow to choose a value', 'Las celdas empiezan vacías: haz clic en la flecha para elegir un valor')}</div>`;
 
 const visSections = lang => `
   <div class="mock mk-modal">
@@ -511,24 +546,7 @@ const PAGES = [
     visual: visFilters
   },
   {
-    // 12: exportación
-    title: { en: 'Exporting to Excel', es: 'Exportar a Excel' },
-    body: {
-      en: `
-        <p>Click <strong>Exportar Excel</strong> (Export Excel). In the window that opens, choose which columns to include: SKU is always included, plus Title, Chapter, and Link. Then click <strong>Descargar Excel</strong> (Download Excel).</p>
-        <p>Chapter (<code>section</code>) uses the Horizon section you wrote for the product's page in <strong>Crear secciones</strong> (next page). Pages without a section export the page number.</p>
-        <p>Only active rows are exported. Multimatch rows you never chose are exported with the PDF code as <code>product_id</code>, so you can find and fix them.</p>
-        <p>The file always ends with three empty columns, <code>splash_type</code>, <code>cta_type</code>, and <code>packshot_type</code>, ready to fill in by hand.</p>`,
-      es: `
-        <p>Haz clic en <strong>Exportar Excel</strong>. En la ventana que se abre, elige qué columnas incluir: SKU siempre va incluido, además de Título, Capítulo y Link. Luego haz clic en <strong>Descargar Excel</strong>.</p>
-        <p>Capítulo (<code>section</code>) usa la sección de Horizon que escribiste para la página del producto en <strong>Crear secciones</strong> (página siguiente). Las páginas sin sección exportan el número de página.</p>
-        <p>Solo se exportan las filas activas. Las filas multimatch que nunca se eligieron se exportan con el código del PDF como <code>product_id</code>, para que las encuentres y corrijas.</p>
-        <p>El archivo siempre termina con tres columnas vacías, <code>splash_type</code>, <code>cta_type</code> y <code>packshot_type</code>, listas para completar a mano.</p>`
-    },
-    visual: visExport
-  },
-  {
-    // 12b: crear secciones
+    // 12: crear secciones
     title: { en: 'Creating sections', es: 'Crear secciones' },
     body: {
       en: `
@@ -570,6 +588,48 @@ const PAGES = [
         </ul>`
     },
     visual: visFeedCheck
+  },
+  {
+    // 14: exportación y ajustes adicionales
+    title: { en: 'Exporting to Excel', es: 'Exportar a Excel' },
+    body: {
+      en: `
+        <p>Click <strong>Exportar Excel</strong> (Export Excel). In the window that opens, choose which columns to include: SKU is always included, plus Title, Chapter, and Link. Then click <strong>Descargar Excel</strong> (Download Excel).</p>
+        <p>Chapter (<code>section</code>) uses the Horizon section you wrote for the product's page in <strong>Crear secciones</strong> (page 12). Pages without a section export the page number.</p>
+        <p>Only active rows are exported. Multimatch rows you never chose are exported with the PDF code as <code>product_id</code>, so you can find and fix them.</p>
+        <p>Click <strong>Opciones avanzadas</strong> (Advanced options) under the columns to open <strong>Ajustes adicionales</strong> (Additional settings). It lists the options of <code>cta_type</code>, <code>packshot_type</code>, and <code>splash_type</code> as pills:</p>
+        <ul>
+          <li>Click <strong>+</strong> at the end of a group, type the new option, and click <strong>Añadir</strong> (Add).</li>
+          <li>Options you add have a slightly darker color. Hover one to show the buttons below it: <strong>✎</strong> edits it and <strong>×</strong> deletes it. The built-in options can't be changed.</li>
+          <li>Your options are saved in this browser and are kept after reloading the page.</li>
+        </ul>`,
+      es: `
+        <p>Haz clic en <strong>Exportar Excel</strong>. En la ventana que se abre, elige qué columnas incluir: SKU siempre va incluido, además de Título, Capítulo y Link. Luego haz clic en <strong>Descargar Excel</strong>.</p>
+        <p>Capítulo (<code>section</code>) usa la sección de Horizon que escribiste para la página del producto en <strong>Crear secciones</strong> (página 12). Las páginas sin sección exportan el número de página.</p>
+        <p>Solo se exportan las filas activas. Las filas multimatch que nunca se eligieron se exportan con el código del PDF como <code>product_id</code>, para que las encuentres y corrijas.</p>
+        <p>Haz clic en <strong>Opciones avanzadas</strong>, debajo de las columnas, para abrir <strong>Ajustes adicionales</strong>. Ahí aparecen las opciones de <code>cta_type</code>, <code>packshot_type</code> y <code>splash_type</code> como pills:</p>
+        <ul>
+          <li>Haz clic en <strong>+</strong> al final de un grupo, escribe la nueva opción y haz clic en <strong>Añadir</strong>.</li>
+          <li>Las opciones que agregas tienen un color un poco más intenso. Pasa el mouse sobre una para ver los botones debajo: <strong>✎</strong> la edita y <strong>×</strong> la borra. Las opciones de fábrica no se pueden cambiar.</li>
+          <li>Tus opciones se guardan en este navegador y se mantienen al recargar la página.</li>
+        </ul>`
+    },
+    visual: visExport
+  },
+  {
+    // 15: desplegables en el Excel
+    title: { en: 'Dropdowns in the Excel file', es: 'Desplegables en el Excel' },
+    body: {
+      en: `
+        <p>The Excel file always ends with three columns: <code>splash_type</code>, <code>cta_type</code>, and <code>packshot_type</code>. Their cells start empty.</p>
+        <p>Click one of those cells in Excel and use the arrow next to it to choose a value from the list. The list has the built-in options plus the ones you added in <strong>Ajustes adicionales</strong> (page 14).</p>
+        <p>To leave a cell empty, don't choose anything, or select it and press <strong>Delete</strong>. Excel rejects values that aren't in the list.</p>`,
+      es: `
+        <p>El archivo de Excel siempre termina con tres columnas: <code>splash_type</code>, <code>cta_type</code> y <code>packshot_type</code>. Sus celdas empiezan vacías.</p>
+        <p>Haz clic en una de esas celdas en Excel y usa la flecha a su lado para elegir un valor de la lista. La lista tiene las opciones de fábrica más las que agregaste en <strong>Ajustes adicionales</strong> (página 14).</p>
+        <p>Para dejar una celda vacía, no elijas nada, o selecciónala y pulsa <strong>Suprimir</strong>. Excel rechaza los valores que no están en la lista.</p>`
+    },
+    visual: visExcelDropdown
   }
 ];
 

@@ -190,11 +190,33 @@
               <span>Link<small>columna link · con UTM</small></span>
             </label>
           </div>
+          <button type="button" id="advToggle" class="adv-toggle" aria-expanded="false" aria-controls="advSection">
+            <span class="adv-label">Opciones avanzadas</span> <span class="adv-caret" aria-hidden="true">▾</span>
+          </button>
+        </section>
+
+        <section id="advSection" class="modal-section" hidden>
+          <div class="modal-label">Ajustes adicionales</div>
+          <div id="advGroups" class="adv-groups"></div>
         </section>
 
         <footer class="modal-foot">
           <button type="button" id="dlExcel" class="btn primary">Descargar Excel</button>
         </footer>
+      </div>
+
+      <!-- Sub-modal: crear o editar una opción manual -->
+      <div id="optDialog" class="sub-modal" hidden>
+        <div class="sub-modal-backdrop" data-opt-cancel></div>
+        <form id="optForm" class="sub-modal-card card" role="dialog" aria-modal="true" aria-labelledby="optTitle">
+          <h4 id="optTitle"></h4>
+          <input id="optInput" type="text" autocomplete="off" maxlength="80" />
+          <div id="optError" class="opt-error" hidden></div>
+          <div class="sub-modal-foot">
+            <button type="button" class="btn" data-opt-cancel>Cancelar</button>
+            <button type="submit" id="optSubmit" class="btn primary">Añadir</button>
+          </div>
+        </form>
       </div>
     </div>
 
