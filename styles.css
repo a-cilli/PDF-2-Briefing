@@ -1763,6 +1763,13 @@ tr.multi-row td {
   display: flex;
   gap: 0.6rem;
 }
+/* UTM arriba de los dos botones, ocupando todo el ancho */
+.tools-actions .utm-field input {
+  flex: 1;
+  width: auto;
+  min-width: 0;
+  padding: 0.4rem 0.6rem;
+}
 
 /* Buscar manuales en feed: mismo lila que las filas manuales */
 .btn.manual-btn {

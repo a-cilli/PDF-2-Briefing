@@ -52,7 +52,7 @@ export const FIXED_COLS = {
   idx: 72,
   sku: 88,
   feedId: 120,
-  precioOrig: 96,
+  precioOrig: 104,
   precioFinal: 96,
   pagina: 64
 };

@@ -383,11 +383,11 @@ const PAGES = [
       en: `
         <p>Hover over a title or feed name to see the <strong>copy</strong> button. Hover over a URL to see the <strong>link</strong> button, which opens the product page in a new tab without the query string.</p>
         <p><strong>Editable columns:</strong> Title and URL can be edited in every row. Double-click the cell, type, then press Enter to save or Escape to cancel. In manual rows, SKU and Page can be edited as well. ID en feed, Nombre en feed, and the prices are read-only.</p>
-        <p>Type a UTM in the <strong>UTM</strong> field at the top, for example <code>utm_source=ig</code>. It is added to every URL in orange, and it is included in the Excel export. The saved URL doesn't change, and the link button never includes the UTM.</p>`,
+        <p>Type a UTM in the <strong>UTM</strong> field in <strong>Herramientas</strong> (Tools), for example <code>utm_source=ig</code>. It is added to every URL in orange, and it is included in the Excel export. The saved URL doesn't change, and the link button never includes the UTM.</p>`,
       es: `
         <p>Pasa el mouse sobre un título o nombre en feed para ver el botón de <strong>copiar</strong>. Pasa el mouse sobre una URL para ver el botón de <strong>enlace</strong>, que abre la página del producto en una pestaña nueva sin el querystring.</p>
         <p><strong>Columnas editables:</strong> Título y URL se pueden editar en todas las filas. Haz doble clic en la celda, escribe y luego presiona Enter para guardar o Escape para cancelar. En las filas manuales también se pueden editar SKU y Página. ID en feed, Nombre en feed y los precios son solo de lectura.</p>
-        <p>Escribe un UTM en el campo <strong>UTM</strong> de la parte superior, por ejemplo <code>utm_source=ig</code>. Se agrega a cada URL en naranja y se incluye en la exportación a Excel. La URL guardada no cambia, y el botón de enlace nunca incluye el UTM.</p>`
+        <p>Escribe un UTM en el campo <strong>UTM</strong> en <strong>Herramientas</strong>, por ejemplo <code>utm_source=ig</code>. Se agrega a cada URL en naranja y se incluye en la exportación a Excel. La URL guardada no cambia, y el botón de enlace nunca incluye el UTM.</p>`
     },
     visual: visLinks
   },
