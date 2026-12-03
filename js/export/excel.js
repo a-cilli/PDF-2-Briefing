@@ -1,4 +1,4 @@
-import { exTitle, exChapter, exLink, dlExcelBtn } from '../ui/dom.js';
+import { exTitle, exChapter, exLink, exUnused, dlExcelBtn } from '../ui/dom.js';
 import { state } from '../state.js';
 import {
   TEMPLATE_COLUMNS, EXCEL_WIDTHS, SHEET_NAME, OUTPUT_NAME,
@@ -9,6 +9,7 @@ import { finalUrl } from '../utils.js';
 import { sectionForPage } from '../ui/sections.js';
 import { allOptions } from './options.js';
 
+const UNUSED_OUTPUT_NAME = 'Productos sin usar.xlsx';
 const LINK_WIDTH = 60;
 const EXTRA_WIDTH = 22;
 // Columnas de tipo: celdas vacías con desplegable (opciones en options.js).
@@ -88,6 +89,92 @@ function solidFill(argb) {
   return { type: 'pattern', pattern: 'solid', fgColor: { argb } };
 }
 
+function styleHeader(ws) {
+  const header = ws.getRow(1);
+  header.height = 18;
+  header.eachCell({ includeEmpty: true }, c => {
+    c.fill = solidFill(HEADER_FILL);
+    c.font = { name: 'Arial', size: 10, bold: true, color: { argb: 'FFFFFFFF' } };
+    c.alignment = { vertical: 'middle', horizontal: 'left' };
+    c.border = CELL_BORDER;
+  });
+}
+
+function styleRow(row, i) {
+  const fill = solidFill(i % 2 === 0 ? STRIPE_FILL : WHITE_FILL);
+  row.eachCell({ includeEmpty: true }, c => {
+    c.fill = fill;
+    c.font = { name: 'Arial', size: 10 };
+    c.alignment = { vertical: 'top' };
+    c.border = CELL_BORDER;
+  });
+}
+
+async function saveWorkbook(wb, name) {
+  const buffer = await wb.xlsx.writeBuffer();
+  const blob = new Blob([buffer], {
+    type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+  });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = name;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+// Productos sin usar: desactivados, o activos sin ID en el feed.
+const UNUSED_COLUMNS = [
+  { header: 'ID en PDF', key: 'pdfId', width: 16 },
+  { header: 'ID en feed', key: 'feedId', width: 16 },
+  { header: 'Título en PDF', key: 'pdfTitle', width: 45 },
+  { header: 'Título en feed', key: 'feedTitle', width: 45 },
+  { header: 'Página', key: 'page', width: 10 },
+  { header: 'Motivo', key: 'reason', width: 16 }
+];
+
+// Motivo por el que la fila no está lista; null si está activa y con ID en el feed.
+// Mismo orden de comprobación que la columna "ID en feed" de la tabla.
+function unusedReason(r) {
+  if (!r.activo) return 'desactivado';
+  if (r.feedId) return null;
+  if (r.manual && r.feedCheck === undefined) return 'pendiente de revisar';
+  if (r.feedError) return 'feed no disponible';
+  if (!r.sku || r.sku === 'XXXXXX') return 'sin código';
+  if (r.candidates && !r.picked) return 'varios matches sin elegir';
+  return 'sin match';
+}
+
+function buildUnusedRows() {
+  const out = [];
+  for (const r of state.rows) {
+    const reason = unusedReason(r);
+    if (!reason) continue;
+    out.push({
+      pdfId: r.sku && r.sku !== 'XXXXXX' ? r.sku : '',
+      feedId: r.feedId || '',
+      pdfTitle: r.titleFound ? r.title : '',
+      feedTitle: r.feedTitle || '',
+      page: (r.pages || []).join(', '),
+      reason
+    });
+  }
+  return out;
+}
+
+async function downloadUnusedExcel() {
+  const rows = buildUnusedRows();
+  const wb = new ExcelJS.Workbook();
+  const ws = wb.addWorksheet('Sin usar', {
+    views: [{ state: 'frozen', ySplit: 1, zoomScale: 70 }]
+  });
+  ws.columns = UNUSED_COLUMNS;
+  styleHeader(ws);
+  rows.forEach((d, i) => styleRow(ws.addRow(d), i));
+  await saveWorkbook(wb, UNUSED_OUTPUT_NAME);
+  return rows.length;
+}
+
 // Genera el .xlsx con el estilo de la plantilla y lo descarga.
 async function downloadExcel() {
   const columns = exportColumns();
@@ -111,42 +198,25 @@ async function downloadExcel() {
     const widths = columnWidths(columns);
     ws.columns = columns.map((key, i) => ({ header: key, key, width: widths[i] }));
 
-    const header = ws.getRow(1);
-    header.height = 18;
-    header.eachCell({ includeEmpty: true }, c => {
-      c.fill = solidFill(HEADER_FILL);
-      c.font = { name: 'Arial', size: 10, bold: true, color: { argb: 'FFFFFFFF' } };
-      c.alignment = { vertical: 'middle', horizontal: 'left' };
-      c.border = CELL_BORDER;
-    });
+    styleHeader(ws);
 
     const validations = buildValidations(wb);
     data.forEach((rowData, i) => {
       const row = ws.addRow(rowData);
-      const fill = solidFill(i % 2 === 0 ? STRIPE_FILL : WHITE_FILL);
-      row.eachCell({ includeEmpty: true }, c => {
-        c.fill = fill;
-        c.font = { name: 'Arial', size: 10 };
-        c.alignment = { vertical: 'top' };
-        c.border = CELL_BORDER;
-      });
+      styleRow(row, i);
       for (const col of EXTRA_COLUMNS) {
         row.getCell(col).dataValidation = validations[col];
       }
     });
 
-    const buffer = await wb.xlsx.writeBuffer();
-    const blob = new Blob([buffer], {
-      type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
-    });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = OUTPUT_NAME;
-    a.click();
-    URL.revokeObjectURL(url);
+    await saveWorkbook(wb, OUTPUT_NAME);
 
-    setStatus(`Excel exportado: ${data.length} filas${exLink.checked ? ' · con columna link' : ''}.`);
+    let msg = `Excel exportado: ${data.length} filas${exLink.checked ? ' · con columna link' : ''}.`;
+    if (exUnused.checked) {
+      const unused = await downloadUnusedExcel();
+      msg += ` Productos sin usar: ${unused} fila(s).`;
+    }
+    setStatus(msg);
   } catch (err) {
     setStatus('Error al exportar: ' + err.message);
     console.error(err);

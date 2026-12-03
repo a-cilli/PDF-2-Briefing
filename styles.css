@@ -569,6 +569,7 @@ body.modal-open { overflow: hidden; }
   gap: 0.6rem;
   padding: 1rem 1.25rem;
 }
+.modal-foot .foot-check { margin-right: auto; }
 
 /* =====================================================================
    6. PANEL IZQUIERDO: VISTA PREVIA Y DIVISOR

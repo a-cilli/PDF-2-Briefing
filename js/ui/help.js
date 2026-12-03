@@ -226,7 +226,7 @@ const visExport = lang => `
         <span class="pill-add">+</span>
       </div>
     </div>
-    <div class="mk-modal-foot"><span class="btn primary" tabindex="-1">Descargar Excel</span></div>
+    <div class="mk-modal-foot" style="gap:0.6rem"><label class="check" style="margin-right:auto"><input type="checkbox" tabindex="-1" /><span>Descargar productos sin usar<small>segundo Excel · desactivados y sin ID en feed</small></span></label><span class="btn primary" tabindex="-1" style="align-self:center">Descargar Excel</span></div>
   </div>
   <div class="mk-caption">${T(lang, 'Rojo was added by hand: hover it to edit or delete it', 'Rojo se agregó a mano: pasa el mouse para editarla o borrarla')}</div>`;
 
@@ -597,6 +597,7 @@ const PAGES = [
         <p>Click <strong>Exportar Excel</strong> (Export Excel). In the window that opens, choose which columns to include: SKU is always included, plus Title, Chapter, and Link. Then click <strong>Descargar Excel</strong> (Download Excel).</p>
         <p>Chapter (<code>section</code>) uses the Horizon section you wrote for the product's page in <strong>Crear secciones</strong> (page 12). Pages without a section export the page number.</p>
         <p>Only active rows are exported. Multimatch rows you never chose are exported with the PDF code as <code>product_id</code>, so you can find and fix them.</p>
+        <p>Check <strong>Descargar productos sin usar</strong> (Download unused products), next to the button, to also download <strong>Productos sin usar.xlsx</strong>. It lists every row that is deactivated or has no feed ID, with its PDF and feed ID, PDF and feed title, page, and a <strong>Motivo</strong> (reason): <code>desactivado</code>, <code>varios matches sin elegir</code>, <code>sin match</code>, <code>sin código</code>, <code>pendiente de revisar</code>, or <code>feed no disponible</code>. Your browser may ask once to allow multiple downloads.</p>
         <p>Click <strong>Opciones avanzadas</strong> (Advanced options) under the columns to open <strong>Ajustes adicionales</strong> (Additional settings). It lists the options of <code>cta_type</code>, <code>packshot_type</code>, and <code>splash_type</code> as pills:</p>
         <ul>
           <li>Click <strong>+</strong> at the end of a group, type the new option, and click <strong>Añadir</strong> (Add).</li>
@@ -607,6 +608,7 @@ const PAGES = [
         <p>Haz clic en <strong>Exportar Excel</strong>. En la ventana que se abre, elige qué columnas incluir: SKU siempre va incluido, además de Título, Capítulo y Link. Luego haz clic en <strong>Descargar Excel</strong>.</p>
         <p>Capítulo (<code>section</code>) usa la sección de Horizon que escribiste para la página del producto en <strong>Crear secciones</strong> (página 12). Las páginas sin sección exportan el número de página.</p>
         <p>Solo se exportan las filas activas. Las filas multimatch que nunca se eligieron se exportan con el código del PDF como <code>product_id</code>, para que las encuentres y corrijas.</p>
+        <p>Marca <strong>Descargar productos sin usar</strong>, al lado del botón, para descargar también <strong>Productos sin usar.xlsx</strong>. Lista cada fila desactivada o sin ID en el feed, con su ID en el PDF y en el feed, su título en el PDF y en el feed, la página y un <strong>Motivo</strong>: <code>desactivado</code>, <code>varios matches sin elegir</code>, <code>sin match</code>, <code>sin código</code>, <code>pendiente de revisar</code> o <code>feed no disponible</code>. El navegador puede pedir una vez permiso para descargar varios archivos.</p>
         <p>Haz clic en <strong>Opciones avanzadas</strong>, debajo de las columnas, para abrir <strong>Ajustes adicionales</strong>. Ahí aparecen las opciones de <code>cta_type</code>, <code>packshot_type</code> y <code>splash_type</code> como pills:</p>
         <ul>
           <li>Haz clic en <strong>+</strong> al final de un grupo, escribe la nueva opción y haz clic en <strong>Añadir</strong>.</li>

@@ -329,7 +329,8 @@ In **Columnas en tabla**, hiding a column only changes what you see. The Excel f
 
 1. Click **Exportar Excel**.
 2. Choose which columns to include: **SKU** (always), **Título**, **Capítulo**, and **Link**.
-3. Click **Descargar Excel**.
+3. Optional: check **Descargar productos sin usar** (next to the button) to also download a second file. See [Productos sin usar](#productos-sin-usar).
+4. Click **Descargar Excel**.
 
 **Capítulo** (`section`) uses the Horizon section written for the product's page in **Crear secciones**. If that page has no section, it exports the page number.
 
@@ -346,6 +347,21 @@ Values are kept in memory only (not saved in the browser). They are cleared when
 The file is named **Briefing File.xlsx**. Only active rows are exported. Multimatch rows that were never chosen export with the PDF code as `product_id`, so you can see them and fix them later.
 
 The file always ends with three columns, **splash_type**, **cta_type**, and **packshot_type**. Their cells start empty, and each one has a dropdown in Excel: click the cell and use the arrow to choose a value. Excel rejects values that aren't in the list.
+
+##### Productos sin usar
+
+With **Descargar productos sin usar** checked, **Descargar Excel** also downloads **Productos sin usar.xlsx**. It lists every row that is deactivated or has no feed ID, with these columns: **ID en PDF**, **ID en feed**, **Título en PDF**, **Título en feed**, **Página**, and **Motivo** (reason):
+
+| Motivo | When |
+|---|---|
+| `desactivado` | The row is deactivated |
+| `pendiente de revisar` | Manual row whose feed check hasn't run yet |
+| `feed no disponible` | The feed lookup failed |
+| `sin código` | No code, or the `XXXXXX` placeholder |
+| `varios matches sin elegir` | Multimatch row where no product was chosen |
+| `sin match` | The code was not found in the feed |
+
+Only deactivated rows are left out of **Briefing File.xlsx**. The other active rows in this list are still exported there with the PDF code as `product_id`. Chrome may ask once to allow multiple downloads.
 
 ##### Opciones avanzadas (Ajustes adicionales)
 
@@ -776,7 +792,8 @@ En **Columnas en tabla**, ocultar una columna solo cambia la vista. El archivo d
 
 1. Haz clic en **Exportar Excel**.
 2. Elige qué columnas incluir: **SKU** (siempre), **Título**, **Capítulo** y **Link**.
-3. Haz clic en **Descargar Excel**.
+3. Opcional: marca **Descargar productos sin usar** (al lado del botón) para descargar también un segundo archivo. Ver [Productos sin usar](#productos-sin-usar-1).
+4. Haz clic en **Descargar Excel**.
 
 **Capítulo** (`section`) usa la sección de Horizon escrita para la página del producto en **Crear secciones**. Si esa página no tiene sección, se exporta el número de página.
 
@@ -793,6 +810,21 @@ Los valores se guardan solo en memoria (no en el navegador). Se borran al cargar
 El archivo se llama **Briefing File.xlsx**. Solo se exportan las filas activas. Las filas multimatch que nunca se eligieron se exportan con el código del PDF como `product_id`, para que las veas y corrijas después.
 
 El archivo siempre termina con tres columnas, **splash_type**, **cta_type** y **packshot_type**. Sus celdas empiezan vacías y cada una tiene un desplegable en Excel: haz clic en la celda y usa la flecha para elegir un valor. Excel rechaza los valores que no están en la lista.
+
+##### Productos sin usar
+
+Con **Descargar productos sin usar** marcado, **Descargar Excel** descarga también **Productos sin usar.xlsx**. Lista cada fila desactivada o sin ID en el feed, con estas columnas: **ID en PDF**, **ID en feed**, **Título en PDF**, **Título en feed**, **Página** y **Motivo**:
+
+| Motivo | Cuándo |
+|---|---|
+| `desactivado` | La fila está desactivada |
+| `pendiente de revisar` | Fila manual cuya revisión en el feed aún no se hizo |
+| `feed no disponible` | Falló la consulta al feed |
+| `sin código` | Sin código, o con el marcador `XXXXXX` |
+| `varios matches sin elegir` | Fila multimatch sin producto elegido |
+| `sin match` | El código no se encontró en el feed |
+
+Solo las filas desactivadas quedan fuera de **Briefing File.xlsx**. Las demás filas activas de esta lista se siguen exportando ahí con el código del PDF como `product_id`. Chrome puede pedir una vez permiso para descargar varios archivos.
 
 ##### Opciones avanzadas (Ajustes adicionales)
 
