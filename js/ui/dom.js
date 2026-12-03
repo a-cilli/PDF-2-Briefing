@@ -18,6 +18,7 @@ export const exSku = document.getElementById('exSku');
 export const exTitle = document.getElementById('exTitle');
 export const exChapter = document.getElementById('exChapter');
 export const exLink = document.getElementById('exLink');
+export const exBriefing = document.getElementById('exBriefing');
 export const exUnused = document.getElementById('exUnused');
 export const exportModal = document.getElementById('exportModal');
 export const viewChecks = document.getElementById('viewChecks');

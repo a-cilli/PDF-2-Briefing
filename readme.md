@@ -329,7 +329,7 @@ In **Columnas en tabla**, hiding a column only changes what you see. The Excel f
 
 1. Click **Exportar Excel**.
 2. Choose which columns to include: **SKU** (always), **Título**, **Capítulo**, and **Link**.
-3. Optional: check **Descargar productos sin usar** (next to the button) to also download a second file. See [Productos sin usar](#productos-sin-usar).
+3. Choose which files to download with the two pills next to the button: **Descargar Briefing File** (on by default) and **Descargar productos sin usar** (off by default). See [Productos sin usar](#productos-sin-usar). With both off, the button is disabled.
 4. Click **Descargar Excel**.
 
 **Capítulo** (`section`) uses the Horizon section written for the product's page in **Crear secciones**. If that page has no section, it exports the page number.
@@ -350,7 +350,7 @@ The file always ends with three columns, **splash_type**, **cta_type**, and **pa
 
 ##### Productos sin usar
 
-With **Descargar productos sin usar** checked, **Descargar Excel** also downloads **Productos sin usar.xlsx**. It lists every row that is deactivated or has no feed ID, with these columns: **ID en PDF**, **ID en feed**, **Título en PDF**, **Título en feed**, **Página**, and **Motivo** (reason):
+With the **Descargar productos sin usar** pill on, **Descargar Excel** downloads **Productos sin usar.xlsx** (as well as **Briefing File.xlsx**, if its pill is on). It lists every row that is deactivated or has no feed ID, with these columns: **ID en PDF**, **ID en feed**, **Título en PDF**, **Título en feed**, **Página**, and **Motivo** (reason):
 
 | Motivo | When |
 |---|---|
@@ -792,7 +792,7 @@ En **Columnas en tabla**, ocultar una columna solo cambia la vista. El archivo d
 
 1. Haz clic en **Exportar Excel**.
 2. Elige qué columnas incluir: **SKU** (siempre), **Título**, **Capítulo** y **Link**.
-3. Opcional: marca **Descargar productos sin usar** (al lado del botón) para descargar también un segundo archivo. Ver [Productos sin usar](#productos-sin-usar-1).
+3. Elige qué archivos descargar con las dos pills al lado del botón: **Descargar Briefing File** (activa por defecto) y **Descargar productos sin usar** (desactivada por defecto). Ver [Productos sin usar](#productos-sin-usar-1). Con las dos desactivadas, el botón queda deshabilitado.
 4. Haz clic en **Descargar Excel**.
 
 **Capítulo** (`section`) usa la sección de Horizon escrita para la página del producto en **Crear secciones**. Si esa página no tiene sección, se exporta el número de página.
@@ -813,7 +813,7 @@ El archivo siempre termina con tres columnas, **splash_type**, **cta_type** y **
 
 ##### Productos sin usar
 
-Con **Descargar productos sin usar** marcado, **Descargar Excel** descarga también **Productos sin usar.xlsx**. Lista cada fila desactivada o sin ID en el feed, con estas columnas: **ID en PDF**, **ID en feed**, **Título en PDF**, **Título en feed**, **Página** y **Motivo**:
+Con la pill **Descargar productos sin usar** activa, **Descargar Excel** descarga **Productos sin usar.xlsx** (además de **Briefing File.xlsx**, si su pill está activa). Lista cada fila desactivada o sin ID en el feed, con estas columnas: **ID en PDF**, **ID en feed**, **Título en PDF**, **Título en feed**, **Página** y **Motivo**:
 
 | Motivo | Cuándo |
 |---|---|

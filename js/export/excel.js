@@ -1,4 +1,4 @@
-import { exTitle, exChapter, exLink, exUnused, dlExcelBtn } from '../ui/dom.js';
+import { exTitle, exChapter, exLink, exBriefing, exUnused, dlExcelBtn } from '../ui/dom.js';
 import { state } from '../state.js';
 import {
   TEMPLATE_COLUMNS, EXCEL_WIDTHS, SHEET_NAME, OUTPUT_NAME,
@@ -175,54 +175,72 @@ async function downloadUnusedExcel() {
   return rows.length;
 }
 
-// Genera el .xlsx con el estilo de la plantilla y lo descarga.
+// Descarga los archivos elegidos con las pills del modal.
 async function downloadExcel() {
-  const columns = exportColumns();
-  const { data, missing } = buildExcelRows(columns);
-
-  if (missing.length) {
-    setStatus(`No se exportó: ${missing.length} fila(s) activa(s) sin ID ni SKU (filas ${missing.join(', ')}).`);
-    return;
-  }
-  if (!data.length) {
-    setStatus('No hay filas activas para exportar.');
-    return;
-  }
-
+  const parts = [];
   try {
-    const wb = new ExcelJS.Workbook();
-    const ws = wb.addWorksheet(SHEET_NAME, {
-      views: [{ state: 'frozen', xSplit: 2, ySplit: 1, zoomScale: 70 }]
-    });
-
-    const widths = columnWidths(columns);
-    ws.columns = columns.map((key, i) => ({ header: key, key, width: widths[i] }));
-
-    styleHeader(ws);
-
-    const validations = buildValidations(wb);
-    data.forEach((rowData, i) => {
-      const row = ws.addRow(rowData);
-      styleRow(row, i);
-      for (const col of EXTRA_COLUMNS) {
-        row.getCell(col).dataValidation = validations[col];
+    if (exBriefing.checked) {
+      const msg = await downloadBriefing();
+      if (!msg.ok) {
+        setStatus(msg.text);
+        return;
       }
-    });
-
-    await saveWorkbook(wb, OUTPUT_NAME);
-
-    let msg = `Excel exportado: ${data.length} filas${exLink.checked ? ' · con columna link' : ''}.`;
+      parts.push(msg.text);
+    }
     if (exUnused.checked) {
       const unused = await downloadUnusedExcel();
-      msg += ` Productos sin usar: ${unused} fila(s).`;
+      parts.push(`Productos sin usar: ${unused} fila(s).`);
     }
-    setStatus(msg);
+    setStatus(parts.join(' '));
   } catch (err) {
     setStatus('Error al exportar: ' + err.message);
     console.error(err);
   }
 }
 
+// Sin ninguna pill activa no hay nada que descargar.
+function syncDownloadBtn() {
+  dlExcelBtn.disabled = !exBriefing.checked && !exUnused.checked;
+}
+
+// Genera el Briefing File con el estilo de la plantilla y lo descarga.
+async function downloadBriefing() {
+  const columns = exportColumns();
+  const { data, missing } = buildExcelRows(columns);
+
+  if (missing.length) {
+    return { ok: false, text: `No se exportó: ${missing.length} fila(s) activa(s) sin ID ni SKU (filas ${missing.join(', ')}).` };
+  }
+  if (!data.length) {
+    return { ok: false, text: 'No hay filas activas para exportar.' };
+  }
+
+  const wb = new ExcelJS.Workbook();
+  const ws = wb.addWorksheet(SHEET_NAME, {
+    views: [{ state: 'frozen', xSplit: 2, ySplit: 1, zoomScale: 70 }]
+  });
+
+  const widths = columnWidths(columns);
+  ws.columns = columns.map((key, i) => ({ header: key, key, width: widths[i] }));
+
+  styleHeader(ws);
+
+  const validations = buildValidations(wb);
+  data.forEach((rowData, i) => {
+    const row = ws.addRow(rowData);
+    styleRow(row, i);
+    for (const col of EXTRA_COLUMNS) {
+      row.getCell(col).dataValidation = validations[col];
+    }
+  });
+
+  await saveWorkbook(wb, OUTPUT_NAME);
+  return { ok: true, text: `Excel exportado: ${data.length} filas${exLink.checked ? ' · con columna link' : ''}.` };
+}
+
 export function initExport() {
   dlExcelBtn.addEventListener('click', downloadExcel);
+  exBriefing.addEventListener('change', syncDownloadBtn);
+  exUnused.addEventListener('change', syncDownloadBtn);
+  syncDownloadBtn();
 }
