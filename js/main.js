@@ -14,6 +14,7 @@ import { initImages } from './ui/images.js';
 import { initHelp } from './ui/help.js';
 import { initQuick } from './ui/quick.js';
 import { initSections } from './ui/sections.js';
+import { initProjectExport } from './project/save.js';
 
 hooks.render = renderTable;
 
@@ -31,4 +32,5 @@ initTableLayout();
 initImages();
 initQuick();
 initSections();
+initProjectExport();
 startFeedStatus();

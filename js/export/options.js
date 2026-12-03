@@ -64,6 +64,27 @@ export function updateOption(key, index, value) {
   save();
 }
 
+// Copia de las opciones manuales, para guardarlas en el proyecto.
+export function exportCustomOptions() {
+  return Object.fromEntries(OPTION_KEYS.map(k => [k, [...custom[k]]]));
+}
+
+// Agrega las opciones de un proyecto que aún no existen. Devuelve cuántas se agregaron.
+export function importCustomOptions(saved) {
+  let added = 0;
+  for (const key of OPTION_KEYS) {
+    const list = Array.isArray(saved?.[key]) ? saved[key] : [];
+    for (const v of list) {
+      if (typeof v !== 'string' || !v.trim()) continue;
+      if (validateOption(key, v)) continue;   // ya existe
+      custom[key].push(v);
+      added++;
+    }
+  }
+  if (added) save();
+  return added;
+}
+
 export function removeOption(key, index) {
   custom[key].splice(index, 1);
   save();

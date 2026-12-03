@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Briefing File</title>
-    <link rel="stylesheet" href="styles.css?v=5" />
+    <link rel="stylesheet" href="styles.css?v=6" />
   </head>
   <body>
     <!-- Vista 1: subir PDF -->
@@ -22,6 +22,29 @@
         <span class="dot"></span>
         <span class="txt">Comprobando…</span>
       </a>
+
+      <div class="mode-switch" role="group" aria-label="Tipo de proyecto">
+        <button type="button" class="mode-btn" data-mode="new" aria-pressed="true">Proyecto nuevo</button>
+        <button type="button" class="mode-btn" data-mode="continue" aria-pressed="false">Continuar un proyecto</button>
+      </div>
+
+      <!-- Continuar un proyecto: el PDF original y el JSON exportado -->
+      <div id="projectZone" class="project-zone" hidden>
+        <div id="projPdf" class="proj-half" tabindex="0" role="button" aria-label="Seleccionar PDF del proyecto">
+          <div class="drop-icon">PDF</div>
+          <h2>Arrastra el PDF</h2>
+          <p>o <span class="link">selecciona un archivo</span></p>
+          <div class="proj-file"></div>
+        </div>
+        <div id="projJson" class="proj-half" tabindex="0" role="button" aria-label="Seleccionar JSON del proyecto">
+          <div class="drop-icon">JSON</div>
+          <h2>Arrastra el JSON</h2>
+          <p>o <span class="link">selecciona un archivo</span></p>
+          <div class="proj-file"></div>
+        </div>
+      </div>
+      <input type="file" id="projPdfInput" accept="application/pdf" hidden />
+      <input type="file" id="projJsonInput" accept="application/json,.json" hidden />
 
       <div id="dropZone" class="dropzone" tabindex="0" role="button" aria-label="Seleccionar PDF">
         <div class="drop-idle" id="dropIdle">
@@ -61,6 +84,7 @@
             <span class="dot"></span>
             <span class="txt">Comprobando…</span>
           </a>
+          <button id="exportJson" class="btn ghost sm" type="button" title="Guarda todos tus cambios para continuar el proyecto después">Exportar JSON</button>
           <a class="btn ghost sm feed-check-link" href="http://127.0.0.1:8000/feed-check" target="_blank" rel="noopener">Revisar ID</a>
           <button class="btn ghost help-btn" type="button" data-help>?</button>
           <button id="toggleTools" class="btn ghost tools-toggle" type="button" aria-expanded="false" aria-controls="toolsRow">

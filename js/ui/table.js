@@ -28,7 +28,11 @@ function visibleSpan() {
 // Fila manual nueva, con la página de la fila de referencia.
 function newManualRow(after) {
   const ref = state.rows[after] ?? state.rows[0];
-  const page = ref?.pages?.[0] ?? 1;
+  return createManualRow(ref?.pages?.[0] ?? 1);
+}
+
+// Fila manual vacía en la página dada (también la usa project/restore.js).
+export function createManualRow(page) {
   return {
     manual: true,
     activo: true,
@@ -151,6 +155,7 @@ function urlCell(r) {
   td.dataset.utm = utmSuffix(r.url, state.utm);
   makeEditable(td, v => {
     r.url = v;
+    r.urlEdited = true;   // se guarda en el proyecto (ver project/save.js)
     renderTable();
   });
   return withOpenLink(td, () => r.url);
@@ -281,6 +286,7 @@ function buildRow(r, i) {
       r.title = 'n/a';
       r.titleFound = false;
     }
+    r.titleEdited = true;   // se guarda en el proyecto (ver project/save.js)
     renderTable();
   };
   makeEditable(titleTd, setTitle);

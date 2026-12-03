@@ -105,6 +105,7 @@ pdf-crawler/
     ├── feed/           ← lookup.js, status.js, manual.js
     ├── pdf/            ← reader.js, card.js, layout.js
     ├── export/         ← excel.js, options.js
+    ├── project/        ← save.js, restore.js (Exportar JSON / Continuar un proyecto)
     └── ui/             ← table.js, quick.js, help.js, images.js, ...
 ```
 
@@ -156,7 +157,7 @@ The first load takes one or two minutes. You can upload a PDF in the meantime; t
 
 #### 1. Upload a PDF
 
-Drag the catalog PDF onto the start screen, or click to choose it. The application reads each page and finds the 6-digit codes.
+The start screen has two buttons under the feed status pill: **Proyecto nuevo** (New project, selected by default) and **Continuar un proyecto** (Continue a project). For a new project, drag the catalog PDF onto the box, or click to choose it. The application reads each page and finds the 6-digit codes. To pick up saved work, see [17. Save and continue a project](#17-save-and-continue-a-project).
 
 Once the PDF is read, the screen shows **"PDF listo. Esperando el feed…"** until the feed server has loaded. Then the table opens. If the server is off, the message changes to **"Esperando el servidor del feed…"** and the app keeps checking every second.
 
@@ -385,7 +386,7 @@ Click **Revisar ID** on the start screen or in the top bar. It opens a search pa
 
 #### 15. Help
 
-Click the **?** button to open the help window. It has 15 pages with visual examples of the buttons, rows, and windows.
+Click the **?** button to open the help window. It has 16 pages with visual examples of the buttons, rows, and windows.
 
 - The **?** button is on the start screen (top right) and in the top bar.
 - **EN** and **ES** at the top change the language. The choice is saved in the browser, and English is the default.
@@ -393,7 +394,31 @@ Click the **?** button to open the help window. It has 15 pages with visual exam
 
 #### 16. Start with another PDF
 
-Refresh the browser page (F5 or Ctrl + R). Data from the previous PDF is lost if you haven't exported, so export first.
+Refresh the browser page (F5 or Ctrl + R). Work on the previous PDF is lost unless you saved it with **Exportar JSON** (see the next section), so save first.
+
+#### 17. Save and continue a project
+
+**Save:** click **Exportar JSON** in the top bar, next to the feed status pill. It downloads **`<PDF name> - proyecto.json`** with every change you made to the data:
+
+- Deactivated rows
+- Titles you edited
+- URLs you edited
+- The product chosen in each multimatch row
+- Manual rows: their position, code, title, page, and the feed product they matched
+- Which images are selected (by image number), for rows where some are turned off
+- The UTM, the **Crear secciones** values, and the options added in **Ajustes adicionales**
+
+View settings (filters, hidden columns, open panels) are not saved.
+
+**Continue:** on the start screen, click **Continuar un proyecto**. The box splits in two: drop the **original PDF** on the left half and the **JSON** on the right. When both are in, the project opens:
+
+1. The PDF is read again and the feed is checked again, so feed data (names, links, images) is current.
+2. Your saved changes are applied on top. Manual rows that had been checked against the feed are checked again.
+3. Options from **Ajustes adicionales** that this browser doesn't have yet are added.
+
+The PDF must be the same file: same name, same number of pages, and the same products in the same order. If it isn't, nothing loads and an error says what's different. Replace either file to try again.
+
+If the feed changed since you saved, a message lists what couldn't be applied. For example, a chosen multimatch product that is no longer in the feed, a manual row that now matches a different product, or a row whose number of images changed. The full list is in the browser console (F12).
 
 ---
 
@@ -456,6 +481,7 @@ This project is provided without official support. If you want to change somethi
 - **Excel export:** `js/export/excel.js` (dropdown options: `js/export/options.js`; Ajustes adicionales panel: `js/ui/extraOptions.js`)
 - **Help window, its pages, and its language:** `js/ui/help.js`
 - **Upload flow and waiting for the feed:** `js/ui/upload.js` and `js/feed/status.js`
+- **Save and continue a project (JSON):** `js/project/save.js` and `js/project/restore.js`
 - **Feed check page:** `feed-check.html`
 - **PDF reading:** `js/pdf/`
 
@@ -568,6 +594,7 @@ pdf-crawler/
     ├── feed/           ← lookup.js, status.js, manual.js
     ├── pdf/            ← reader.js, card.js, layout.js
     ├── export/         ← excel.js, options.js
+    ├── project/        ← save.js, restore.js (Exportar JSON / Continuar un proyecto)
     └── ui/             ← table.js, quick.js, help.js, images.js, ...
 ```
 
@@ -619,7 +646,7 @@ La primera carga tarda uno o dos minutos. Mientras tanto puedes subir un PDF: la
 
 #### 1. Subir un PDF
 
-Arrastra el PDF del catálogo a la pantalla de inicio, o haz clic para elegirlo. La aplicación lee cada página y busca los códigos de 6 dígitos.
+La pantalla de inicio tiene dos botones debajo de la pastilla de estado del feed: **Proyecto nuevo** (elegido por defecto) y **Continuar un proyecto**. Para un proyecto nuevo, arrastra el PDF del catálogo a la caja, o haz clic para elegirlo. La aplicación lee cada página y busca los códigos de 6 dígitos. Para retomar un trabajo guardado, ver [17. Guardar y continuar un proyecto](#17-guardar-y-continuar-un-proyecto).
 
 Cuando termina de leer el PDF, la pantalla muestra **"PDF listo. Esperando el feed…"** hasta que el servidor del feed esté listo. Luego aparece la tabla. Si el servidor está apagado, el mensaje cambia a **"Esperando el servidor del feed…"** y la aplicación sigue revisando cada segundo.
 
@@ -848,7 +875,7 @@ Haz clic en **Revisar ID** en la pantalla de inicio o en la barra superior. Se a
 
 #### 15. Ayuda
 
-Haz clic en el botón **?** para abrir la ventana de ayuda. Tiene 15 páginas con ejemplos visuales de botones, filas y ventanas.
+Haz clic en el botón **?** para abrir la ventana de ayuda. Tiene 16 páginas con ejemplos visuales de botones, filas y ventanas.
 
 - El botón **?** está en la pantalla de inicio (arriba a la derecha) y en la barra superior.
 - **EN** y **ES** en la parte superior cambian el idioma. La elección se guarda en el navegador. El inglés es el idioma por defecto.
@@ -856,7 +883,31 @@ Haz clic en el botón **?** para abrir la ventana de ayuda. Tiene 15 páginas co
 
 #### 16. Empezar con otro PDF
 
-Actualiza la página (F5 o Ctrl + R). Los datos del PDF anterior se pierden si no exportaste, así que exporta antes.
+Actualiza la página (F5 o Ctrl + R). El trabajo del PDF anterior se pierde si no lo guardaste con **Exportar JSON** (ver la sección siguiente), así que guárdalo antes.
+
+#### 17. Guardar y continuar un proyecto
+
+**Guardar:** haz clic en **Exportar JSON** en la barra superior, al lado de la pastilla de estado del feed. Descarga **`<nombre del PDF> - proyecto.json`** con todos los cambios que hiciste en los datos:
+
+- Filas desactivadas
+- Títulos editados
+- URLs editadas
+- El producto elegido en cada fila multimatch
+- Filas manuales: su posición, código, título, página y el producto del feed con el que coincidían
+- Qué imágenes están elegidas (por número de imagen), en las filas donde alguna está apagada
+- El UTM, los valores de **Crear secciones** y las opciones agregadas en **Ajustes adicionales**
+
+La configuración de la vista (filtros, columnas ocultas, paneles abiertos) no se guarda.
+
+**Continuar:** en la pantalla de inicio, haz clic en **Continuar un proyecto**. La caja se divide en dos: suelta el **PDF original** en la mitad izquierda y el **JSON** en la derecha. Con los dos cargados, el proyecto se abre:
+
+1. El PDF se vuelve a leer y el feed se vuelve a consultar, así que los datos del feed (nombres, links, imágenes) están al día.
+2. Tus cambios guardados se aplican encima. Las filas manuales que se habían revisado en el feed se vuelven a revisar.
+3. Se agregan las opciones de **Ajustes adicionales** que este navegador todavía no tiene.
+
+El PDF tiene que ser el mismo archivo: mismo nombre, mismo número de páginas y los mismos productos en el mismo orden. Si no lo es, no se carga nada y un error dice qué es distinto. Cambia cualquiera de los dos archivos para intentar de nuevo.
+
+Si el feed cambió desde que guardaste, un mensaje lista lo que no se pudo aplicar. Por ejemplo, un producto elegido de multimatch que ya no está en el feed, una fila manual que ahora coincide con otro producto, o una fila cuyo número de imágenes cambió. La lista completa está en la consola del navegador (F12).
 
 ---
 
@@ -919,6 +970,7 @@ Este proyecto se entrega sin soporte oficial. Si quieres cambiar algo:
 - **Exportación a Excel:** `js/export/excel.js` (opciones de los desplegables: `js/export/options.js`; panel Ajustes adicionales: `js/ui/extraOptions.js`)
 - **Ventana de ayuda, sus páginas e idioma:** `js/ui/help.js`
 - **Flujo de subida y espera del feed:** `js/ui/upload.js` y `js/feed/status.js`
+- **Guardar y continuar un proyecto (JSON):** `js/project/save.js` y `js/project/restore.js`
 - **Página de revisión de ID:** `feed-check.html`
 - **Lectura del PDF:** `js/pdf/`
 

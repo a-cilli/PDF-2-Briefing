@@ -2,6 +2,7 @@
 export const state = {
   rows: [],                 // filas de la tabla: automáticas (del PDF) y manuales
   lastName: 'catalogo',     // nombre del PDF sin extensión
+  fileName: '',             // nombre exacto del PDF (se compara al continuar un proyecto)
   numPages: 0,              // número de páginas del PDF cargado
   sections: {},             // Sección en Horizon por página: { [página]: valor } (solo en memoria)
   activeFilter: 'all',      // filtro activo de la tabla

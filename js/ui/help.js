@@ -30,6 +30,26 @@ const visFeed = () => `
     </div>
   </div>`;
 
+// Botón Exportar JSON en la barra y la caja dividida de Continuar un proyecto.
+const visProject = lang => `
+  <div class="mock">
+    <div class="mk-bar">
+      <span class="feed-pill" data-state="ready"><span class="dot"></span><span class="txt">Feed listo</span></span>
+      <span class="btn ghost sm" tabindex="-1">Exportar JSON</span>
+    </div>
+  </div>
+  <div class="mk-caption">${T(lang, 'Start screen → Continuar un proyecto', 'Pantalla de inicio → Continuar un proyecto')}</div>
+  <div class="mock" style="display:flex;flex-direction:column;align-items:center;gap:0.75rem">
+    <div class="mode-switch">
+      <span class="mode-btn" aria-pressed="false">Proyecto nuevo</span>
+      <span class="mode-btn" aria-pressed="true">Continuar un proyecto</span>
+    </div>
+    <div class="project-zone" style="width:100%;aspect-ratio:auto;min-height:150px">
+      <div class="proj-half filled" style="cursor:default"><div class="drop-icon">PDF</div><h2>Arrastra el PDF</h2><div class="proj-file">catalogo.pdf</div></div>
+      <div class="proj-half" style="cursor:default"><div class="drop-icon">JSON</div><h2>Arrastra el JSON</h2><p>o <span class="link">selecciona un archivo</span></p></div>
+    </div>
+  </div>`;
+
 const visRows = () => `
   <div class="mock">
     <div class="mk-row mk-yellow"><input type="checkbox" checked tabindex="-1" /><span>421804</span><span class="mk-muted">Sin título</span></div>
@@ -632,6 +652,27 @@ const PAGES = [
         <p>Para dejar una celda vacía, no elijas nada, o selecciónala y pulsa <strong>Suprimir</strong>. Excel rechaza los valores que no están en la lista.</p>`
     },
     visual: visExcelDropdown
+  },
+  {
+    // 16: guardar y continuar un proyecto
+    title: { en: 'Save and continue a project', es: 'Guardar y continuar un proyecto' },
+    body: {
+      en: `
+        <p><strong>Save:</strong> click <strong>Exportar JSON</strong> (Export JSON) in the top bar, next to the feed pill. It downloads a JSON file with every change you made to the data: deactivated rows, edited titles and URLs, the product chosen in each multimatch row, manual rows and what they matched, which images are selected, the UTM, the sections from <strong>Crear secciones</strong>, and the options you added in <strong>Ajustes adicionales</strong>. Filters, hidden columns, and other view settings are not saved.</p>
+        <p><strong>Continue:</strong> on the start screen, click <strong>Continuar un proyecto</strong> (Continue a project). Drop the original PDF on the left half of the box and the JSON on the right. When both are in, the PDF is read again, the feed is checked again, and your changes are applied on top.</p>
+        <ul>
+          <li>The PDF must be the same file: same name, same pages, and the same products. If it isn't, nothing loads and an error says what's different.</li>
+          <li>If the feed changed since you saved, a message lists what couldn't be applied, for example a chosen product that is no longer in the feed.</li>
+        </ul>`,
+      es: `
+        <p><strong>Guardar:</strong> haz clic en <strong>Exportar JSON</strong> en la barra superior, al lado de la pastilla del feed. Descarga un archivo JSON con todos los cambios que hiciste en los datos: filas desactivadas, títulos y URLs editados, el producto elegido en cada fila multimatch, las filas manuales y con qué coincidían, qué imágenes están elegidas, el UTM, las secciones de <strong>Crear secciones</strong> y las opciones que agregaste en <strong>Ajustes adicionales</strong>. Los filtros, las columnas ocultas y el resto de la vista no se guardan.</p>
+        <p><strong>Continuar:</strong> en la pantalla de inicio, haz clic en <strong>Continuar un proyecto</strong>. Suelta el PDF original en la mitad izquierda de la caja y el JSON en la derecha. Con los dos cargados, el PDF se vuelve a leer, el feed se vuelve a consultar y tus cambios se aplican encima.</p>
+        <ul>
+          <li>El PDF tiene que ser el mismo archivo: mismo nombre, mismas páginas y los mismos productos. Si no lo es, no se carga nada y un error dice qué es distinto.</li>
+          <li>Si el feed cambió desde que guardaste, un mensaje lista lo que no se pudo aplicar, por ejemplo un producto elegido que ya no está en el feed.</li>
+        </ul>`
+    },
+    visual: visProject
   }
 ];
 

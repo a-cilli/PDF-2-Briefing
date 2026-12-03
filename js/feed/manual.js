@@ -32,41 +32,47 @@ async function queryManual(items) {
   return data;
 }
 
-// Revisa todas las filas manuales contra el feed y guarda el resultado en cada una.
+// Busca en el feed las filas manuales dadas y guarda el resultado en cada una.
+// Devuelve cuántas se encontraron y cuántas no. Lanza un error si el feed falla.
+export async function lookupManualRows(manual) {
+  const items = [...new Set(manual.map(r => (r.sku || '').trim()).filter(Boolean))];
+  const data = items.length ? await queryManual(items) : {};
+  let found = 0;
+  let missing = 0;
+
+  for (const r of manual) {
+    const hit = data[(r.sku || '').trim()];
+    if (hit) {
+      r.feedCheck = 'found';
+      r.feedId = hit.id;
+      r.feedTitle = hit.title;
+      r.feedVia = hit.via;
+      if (hit.link) r.url = hit.link;
+      setFeedImages(r, hit.images);
+      found++;
+    } else {
+      r.feedCheck = 'missing';
+      r.feedId = null;
+      r.feedTitle = null;
+      r.feedVia = null;
+      setFeedImages(r, []);
+      missing++;
+    }
+  }
+  return { found, missing };
+}
+
+// Revisa todas las filas manuales contra el feed (botón de Herramientas).
 async function checkManualRows() {
   const manual = state.rows.filter(r => r.manual);
   if (!manual.length) return;
 
-  const items = [...new Set(manual.map(r => (r.sku || '').trim()).filter(Boolean))];
   btn.dataset.busy = '1';
   btn.disabled = true;
   btn.textContent = 'Buscando…';
 
   try {
-    const data = items.length ? await queryManual(items) : {};
-    let found = 0;
-    let missing = 0;
-
-    for (const r of manual) {
-      const hit = data[(r.sku || '').trim()];
-      if (hit) {
-        r.feedCheck = 'found';
-        r.feedId = hit.id;
-        r.feedTitle = hit.title;
-        r.feedVia = hit.via;
-        if (hit.link) r.url = hit.link;
-        setFeedImages(r, hit.images);
-        found++;
-      } else {
-        r.feedCheck = 'missing';
-        r.feedId = null;
-        r.feedTitle = null;
-        r.feedVia = null;
-        setFeedImages(r, []);
-        missing++;
-      }
-    }
-
+    const { found, missing } = await lookupManualRows(manual);
     requestRender();
     setStatus(`Manuales: ${found} en feed · ${missing} fuera de feed.`);
   } catch (err) {

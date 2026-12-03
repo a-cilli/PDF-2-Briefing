@@ -97,6 +97,11 @@ function openDialog(key, index = -1) {
   optInput.select();
 }
 
+// Vuelve a dibujar las pills (por ejemplo, tras cargar las opciones de un proyecto).
+export function refreshExtraOptions() {
+  render();
+}
+
 export function isOptionDialogOpen() {
   return !optDialog.hidden;
 }
