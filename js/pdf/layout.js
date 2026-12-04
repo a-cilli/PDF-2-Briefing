@@ -16,6 +16,9 @@ export function mergeDigitRuns(items) {
       /^\d+$/.test(prev.text) &&
       /^\d+$/.test(it.text) &&
       Math.abs(prev.y - it.y) < 2 &&
+      // Solo si el fragmento empieza justo donde termina el anterior. Un hueco negativo
+      // es una copia superpuesta del mismo texto (el PDF lo dibuja dos veces), no su continuación.
+      it.x - (prev.x + prev.width) > -1 &&
       it.x - (prev.x + prev.width) < 3
     ) {
       prev.text += it.text;

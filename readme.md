@@ -198,7 +198,7 @@ Regular rows alternate between two shades of blue or green per page.
 
 #### 4. PDF preview
 
-The catalog pages appear on the left. Each code found has a box with its row number in the top right corner. The color shows the row state: blue = OK, yellow = no title, orange = several matches, gray = not in the feed.
+The catalog pages appear on the left. Each code found has a box with its row number in the top right corner. The color shows the row state: blue = OK, yellow = no title, orange = several matches, gray = not in the feed, purple = a manual product you drew (see section 6).
 
 - **Click a row number** to scroll the preview to that product.
 - **Click a box** to scroll the table to that row.
@@ -210,16 +210,34 @@ The catalog pages appear on the left. Each code found has a box with its row num
 - **Double-click** the title to change it. Enter saves, Escape cancels.
 - **Copy button** appears when you hover over the title or the feed name.
 - **Paste button** appears next to the copy button in the **Título** column. It replaces the title with the text on your clipboard (line breaks become spaces). The browser may ask for clipboard permission the first time.
+- **Read from PDF button** (dashed frame with a T) appears to the left of the paste button in the **Título** column. It opens the PDF preview at that row and turns its border blue. Drag a rectangle over the text you want: when you let go, that text replaces the title. Words the rectangle cuts in half are left out, and words split with a hyphen at the end of a line are joined. **Esc** cancels. If the text is part of an image, nothing is found and a message says so.
 - **Link button** appears when you hover over the URL. It opens the product page in a new tab without the query string. The UTM is never included.
 - In manual rows you can also edit the SKU and the page.
 
 #### 6. Add manual products
 
+There are two ways.
+
+**From the table (+ line)**
+
 1. Move the mouse between two rows. A **+** sign appears.
 2. Click it. A new lilac row is created below the row above.
 3. Double-click the SKU and type the code. Type the title if you know it.
 
-The new row takes the page of the row above. Change it by double-clicking the Página column. To delete a manual row, use the **trash** icon.
+The new row takes the page of the row above and has no position on the PDF.
+
+**By drawing on the PDF**
+
+1. Hover over the PDF preview. A **Dibujar** (Draw) button appears at its top right. Click it: it turns purple and shows **Terminar** (Finish).
+2. Drag a rectangle over the product on any page. It stays on the page in **purple**, with its row number.
+3. A manual row is created on that page and placed in the table by its position: top to bottom, then left to right among the codes on the same line. Its SKU cell opens so you can type the code.
+4. You can draw several in a row. Click **Terminar** or press **Esc** to stop drawing.
+
+The rectangle is saved in the project JSON (section 17).
+
+**For both kinds**
+
+Change the page by double-clicking the Página column. On a drawn row this removes its rectangle, because it belonged to the old page. To delete a manual row, use the **trash** icon; it also removes the rectangle.
 
 #### 7. Check manual products against the feed
 
@@ -253,7 +271,19 @@ A large window that lists every multimatch row and lets you resolve them quickly
 
 - **Left column:** every multimatch row, with its PDF SKU, its chosen ID and name (if picked), and a status tag. Click a row to open it.
 - **Badges:** **Multimatch sin elegir** and **Multimatch elegido** filter the left column. Both are on by default. Click one to hide or show that group.
-- **Top: "Elegir en todas las filas"** applies the highlighted option to every unpicked row that has the same pattern. For example, if the highlighted option is `pm-4454333` for the code `445433`, the pattern is `pm-{C}3`, and every unpicked row where `pm-{code}3` exists receives that option. The status line shows how many rows were filled.
+- **Top: "Elegir en … (N)" and two buttons** choose in bulk. They act on the rows the badges show, and the label says which ones and how many:
+  - Both badges on: every multimatch row. Rows already chosen are changed too.
+  - Only **Multimatch sin elegir**: only rows without a choice.
+  - Only **Multimatch elegido**: only rows already chosen.
+
+  | Button | Chooses, in each row | Example for `882091` |
+  |---|---|---|
+  | **pm-{código}#** | The option `pm-` + 7 digits that contain the PDF code | `pm-8820913` |
+  | **1ª pr-{código}#-#** | The **first** option (in list order) `pr-` + 7 digits that contain the code + `-number` | `pr-8820912-1` |
+
+  The extra digit can be before or after the code (`pr-3409062-1` counts for `409062`). Rows without that kind of option are left as they were. A button is disabled when no visible row has that kind of option. The status line shows how many rows were filled and how many were skipped.
+
+  Example: with both badges on, click **pm-{código}#**. Then turn off **Multimatch elegido** and click **1ª pr-{código}#-#**: only the rows that had no `pm-` option get a `pr-` one.
 - **Middle, top table:** the PDF data for the current row, with the SKU highlighted.
 - **Middle, bottom table:** every feed option, with the PDF SKU highlighted in the ID and SKU columns. Click **Elegir** to choose one for this row. The window moves to the next visible row.
 
@@ -275,7 +305,7 @@ Each product with a feed ID has an image button at the start of its row. Click i
 
 Drag the gray bar under the images to change their height.
 
-In **Herramientas → Imágenes** you have these buttons:
+Open **Herramientas** and click the **Imágenes** pill on the left (see section 12). Its panel has these buttons:
 
 | Button | What it does |
 |---|---|
@@ -315,16 +345,24 @@ Keep in mind:
 
 - **Copy button:** hover over a title or feed name.
 - **Paste button:** hover over a title. It replaces the title with the clipboard text.
+- **Read from PDF button:** hover over a title. Draw a rectangle on the PDF and its text replaces the title (see section 5).
 - **Link button:** hover over a URL. It opens the product page in a new tab without the query string.
-- **UTM:** type it in the top field, for example `utm_source=ig`. It is added to every URL in orange and included in the Excel export. The saved URL doesn't change.
+- **UTM:** type it in the **UTM** field of the tools bar, for example `utm_source=ig`. It is added to every URL in orange and included in the Excel export. The saved URL doesn't change.
 
 If you type `?utm_source=ig`, the application removes the question mark automatically.
 
-#### 12. Filters and columns
+#### 12. Tools bar, filters, and columns
 
-In **Herramientas**, the filter chips show only the rows you pick: total, active, manual, no title, no match, in feed or out of feed, and the two multimatch groups. Filters only hide rows; they never delete anything.
+Click **Herramientas** in the top bar to show or hide the tools bar. It is a single line:
 
-In **Columnas en tabla**, hiding a column only changes what you see. The Excel file is not affected.
+- **Left, three pills:** **Filtrar filas**, **Filtrar columnas**, and **Imágenes**. Each one opens or closes its own panel below the bar, and several can be open at once. An open pill is colored and its arrow points up. All start closed.
+- **Right, the actions:** the **UTM** field, **Buscar manuales en feed**, **Selección de multimatch**, **Crear secciones**, and **Exportar Excel**. On a narrow window they wrap to a second line.
+
+**Filtrar filas:** the chips show only the rows you pick: total, active, manual, no title, no match, in feed or out of feed, and the two multimatch groups. Filters only hide rows; they never delete anything.
+
+**Filtrar columnas:** hiding a column only changes what you see. The Excel file is not affected. **Mostrar todas** shows them all again.
+
+A **dot** on **Filtrar filas** or **Filtrar columnas** means a row filter is on or a column is hidden, so you can tell even when the panel is closed.
 
 #### 13. Export to Excel
 
@@ -405,6 +443,13 @@ Refresh the browser page (F5 or Ctrl + R). Work on the previous PDF is lost unle
 - URLs you edited
 - The product chosen in each multimatch row
 - Manual rows: their position, code, title, page, and the feed product they matched
+- For manual rows drawn on the PDF, their rectangle as `coords` (page, and x, y, width, height in PDF points from the top left of the page):
+
+  ```json
+  "coords": { "page": 18, "x": 120.5, "y": 260.1, "width": 80, "height": 55.3 }
+  ```
+
+  Manual rows added with the **+** line have no `coords`.
 - Which images are selected (by image number), for rows where some are turned off
 - The UTM, the **Crear secciones** values, and the options added in **Ajustes adicionales**
 
@@ -413,7 +458,7 @@ View settings (filters, hidden columns, open panels) are not saved.
 **Continue:** on the start screen, click **Continuar un proyecto**. The box splits in two: drop the **original PDF** on the left half and the **JSON** on the right. When both are in, the project opens:
 
 1. The PDF is read again and the feed is checked again, so feed data (names, links, images) is current.
-2. Your saved changes are applied on top. Manual rows that had been checked against the feed are checked again.
+2. Your saved changes are applied on top. Manual rows that had been checked against the feed are checked again. Drawn rectangles appear in purple again.
 3. Options from **Ajustes adicionales** that this browser doesn't have yet are added.
 
 The PDF must be the same file: same name, same number of pages, and the same products in the same order. If it isn't, nothing loads and an error says what's different. Replace either file to try again.
@@ -474,7 +519,9 @@ This project is provided without official support. If you want to change somethi
 - **Table logic and multimatch rows:** `js/ui/table.js`
 - **Selection of multimatch window:** `js/ui/quick.js`
 - **Feed matching and candidate lists:** `js/feed/lookup.js` and `feed_server.py`
-- **Copy, paste, and link buttons:** `js/ui/buttons.js`
+- **Copy, paste, read-from-PDF, and link buttons:** `js/ui/buttons.js`
+- **Drawing on the PDF (Dibujar, read title from PDF):** `js/ui/draw.js`
+- **Tools bar pills and panels:** `js/ui/toolbar.js` (markup in `index.html`)
 - **Images, photo selection mode, and ZIP capture:** `js/ui/images.js`
 - **Crear secciones window:** `js/ui/sections.js`
 - **PDF preview, divider, and collapse:** `js/ui/preview.js` (minimum width in `js/config.js`, `SIDEBAR_MIN`)
@@ -687,7 +734,7 @@ Las filas normales alternan dos tonos de azul o verde por página.
 
 #### 4. Vista previa del PDF
 
-A la izquierda aparecen las páginas del catálogo. Cada código encontrado tiene un recuadro con su número de fila arriba a la derecha. El color indica el estado: azul = ok, amarillo = sin título, naranja = varios resultados, gris = no está en el feed.
+A la izquierda aparecen las páginas del catálogo. Cada código encontrado tiene un recuadro con su número de fila arriba a la derecha. El color indica el estado: azul = ok, amarillo = sin título, naranja = varios resultados, gris = no está en el feed, morado = producto manual que dibujaste (ver la sección 6).
 
 - **Haz clic en el número de una fila** para desplazar la vista previa a ese producto.
 - **Haz clic en un recuadro** para desplazar la tabla a esa fila.
@@ -699,16 +746,34 @@ A la izquierda aparecen las páginas del catálogo. Cada código encontrado tien
 - **Doble clic** en el título para cambiarlo. Enter guarda, Escape cancela.
 - **Botón de copiar** al pasar el mouse sobre el título o el nombre del feed.
 - **Botón de pegar** al lado del de copiar, en la columna **Título**. Reemplaza el título por el texto del portapapeles (los saltos de línea pasan a ser espacios). La primera vez el navegador puede pedir permiso para leer el portapapeles.
+- **Botón de leer del PDF** (marco punteado con una T), a la izquierda del de pegar en la columna **Título**. Abre la vista previa en esa fila y pinta su borde de azul. Arrastra un rectángulo sobre el texto que quieras: al soltar, ese texto reemplaza el título. Las palabras que el rectángulo corta por la mitad no se incluyen, y las palabras partidas con guion al final de una línea se unen. **Esc** cancela. Si el texto es parte de una imagen, no se encuentra nada y un mensaje lo indica.
 - **Botón de enlace** al pasar el mouse sobre la URL. Abre la página del producto en una pestaña nueva, sin el querystring. El UTM nunca se incluye.
 - En las filas manuales también puedes editar el SKU y la página.
 
 #### 6. Agregar productos manuales
 
+Hay dos formas.
+
+**Desde la tabla (línea +)**
+
 1. Pasa el mouse entre dos filas. Aparecerá un **signo +**.
 2. Haz clic. Se crea una fila lila debajo de la fila de arriba.
 3. Haz doble clic en el SKU y escribe el código. Escribe el título si lo conoces.
 
-La fila nueva toma la página de la fila de arriba. Cámbiala con doble clic en la columna Página. Para eliminar una fila manual, usa el ícono de **papelera**.
+La fila nueva toma la página de la fila de arriba y no tiene posición en el PDF.
+
+**Dibujando en el PDF**
+
+1. Pasa el mouse sobre la vista previa del PDF. Aparece un botón **Dibujar** arriba a la derecha. Haz clic: se pinta de morado y dice **Terminar**.
+2. Arrastra un rectángulo sobre el producto en cualquier página. Queda en la página en **morado**, con su número de fila.
+3. Se crea una fila manual en esa página, colocada en la tabla según su posición: de arriba a abajo y, entre los códigos de la misma línea, de izquierda a derecha. Se abre su celda SKU para que escribas el código.
+4. Puedes dibujar varios seguidos. Haz clic en **Terminar** o pulsa **Esc** para dejar de dibujar.
+
+El rectángulo se guarda en el JSON del proyecto (sección 17).
+
+**Para los dos tipos**
+
+Cambia la página con doble clic en la columna Página. En una fila dibujada eso quita su rectángulo, porque era de la página anterior. Para eliminar una fila manual, usa el ícono de **papelera**; también quita el rectángulo.
 
 #### 7. Revisar productos manuales contra el feed
 
@@ -742,7 +807,19 @@ Una ventana grande que lista todas las filas con multimatch y permite resolverla
 
 - **Columna izquierda:** cada fila con multimatch, con su SKU del PDF, su ID y nombre elegidos (si ya hay elección) y una etiqueta de estado. Haz clic en una fila para abrirla.
 - **Badges:** **Multimatch sin elegir** y **Multimatch elegido** filtran la columna izquierda. Ambos empiezan activos. Haz clic en uno para ocultar o mostrar ese grupo.
-- **Arriba: "Elegir en todas las filas"** aplica la opción resaltada a todas las filas sin elegir que tengan el mismo patrón. Por ejemplo, si la opción resaltada es `pm-4454333` para el código `445433`, el patrón es `pm-{C}3`, y cada fila sin elegir donde exista `pm-{código}3` recibe esa opción. La línea de estado indica cuántas filas se llenaron.
+- **Arriba: "Elegir en … (N)" y dos botones** eligen en bloque. Actúan sobre las filas que muestran los badges, y el texto indica cuáles y cuántas:
+  - Los dos badges activos: todas las filas con multimatch. Las ya elegidas también cambian.
+  - Solo **Multimatch sin elegir**: solo las filas sin elegir.
+  - Solo **Multimatch elegido**: solo las filas ya elegidas.
+
+  | Botón | Elige, en cada fila | Ejemplo para `882091` |
+  |---|---|---|
+  | **pm-{código}#** | La opción `pm-` + 7 dígitos que contienen el código del PDF | `pm-8820913` |
+  | **1ª pr-{código}#-#** | La **primera** opción (en el orden de la lista) `pr-` + 7 dígitos que contienen el código + `-número` | `pr-8820912-1` |
+
+  El dígito extra puede ir antes o después del código (`pr-3409062-1` cuenta para `409062`). Las filas sin ese tipo de opción quedan como estaban. Un botón se deshabilita si ninguna fila visible tiene ese tipo de opción. La línea de estado indica cuántas filas se llenaron y cuántas se saltaron.
+
+  Ejemplo: con los dos badges activos, haz clic en **pm-{código}#**. Luego desactiva **Multimatch elegido** y haz clic en **1ª pr-{código}#-#**: solo las filas que no tenían opción `pm-` reciben una `pr-`.
 - **Centro, tabla de arriba:** el dato del PDF de la fila actual, con el SKU resaltado.
 - **Centro, tabla de abajo:** todas las opciones del feed, con el SKU del PDF resaltado en las columnas ID y SKU. Haz clic en **Elegir** para elegir una opción para esta fila. La ventana pasa a la siguiente fila visible.
 
@@ -764,7 +841,7 @@ Cada producto con ID en el feed tiene un botón de imagen al inicio de su fila. 
 
 Arrastra la barra gris debajo de las imágenes para cambiar su alto.
 
-En **Herramientas → Imágenes** tienes estos botones:
+Abre **Herramientas** y haz clic en la pastilla **Imágenes**, a la izquierda (ver la sección 12). Su panel tiene estos botones:
 
 | Botón | Qué hace |
 |---|---|
@@ -804,16 +881,24 @@ Ten en cuenta:
 
 - **Botón de copiar:** pasa el mouse sobre un título o nombre del feed.
 - **Botón de pegar:** pasa el mouse sobre un título. Reemplaza el título por el texto del portapapeles.
+- **Botón de leer del PDF:** pasa el mouse sobre un título. Dibuja un rectángulo en el PDF y su texto reemplaza el título (ver la sección 5).
 - **Botón de enlace:** pasa el mouse sobre una URL. Abre la página del producto en una pestaña nueva, sin el querystring.
-- **UTM:** escríbelo en el campo de arriba, por ejemplo `utm_source=ig`. Se agrega a cada URL en naranja y se incluye en la exportación a Excel. La URL guardada no cambia.
+- **UTM:** escríbelo en el campo **UTM** de la barra de herramientas, por ejemplo `utm_source=ig`. Se agrega a cada URL en naranja y se incluye en la exportación a Excel. La URL guardada no cambia.
 
 Si escribes `?utm_source=ig`, la aplicación quita el signo de pregunta automáticamente.
 
-#### 12. Filtros y columnas
+#### 12. Barra de herramientas, filtros y columnas
 
-En **Herramientas**, los filtros muestran solo las filas que elijas: totales, activas, manuales, sin título, sin match, en feed o fuera de feed, y los dos grupos de multimatch. Los filtros solo ocultan filas; nunca borran nada.
+Haz clic en **Herramientas** en la barra superior para mostrar u ocultar la barra de herramientas. Es una sola línea:
 
-En **Columnas en tabla**, ocultar una columna solo cambia la vista. El archivo de Excel no se ve afectado.
+- **Izquierda, tres pastillas:** **Filtrar filas**, **Filtrar columnas** e **Imágenes**. Cada una abre o cierra su propio panel debajo de la barra, y puede haber varios abiertos. La pastilla abierta se ve en color y su flecha apunta hacia arriba. Todas empiezan cerradas.
+- **Derecha, las acciones:** el campo **UTM**, **Buscar manuales en feed**, **Selección de multimatch**, **Crear secciones** y **Exportar Excel**. En una ventana angosta pasan a una segunda línea.
+
+**Filtrar filas:** los filtros muestran solo las filas que elijas: totales, activas, manuales, sin título, sin match, en feed o fuera de feed, y los dos grupos de multimatch. Los filtros solo ocultan filas; nunca borran nada.
+
+**Filtrar columnas:** ocultar una columna solo cambia la vista. El archivo de Excel no se ve afectado. **Mostrar todas** las vuelve a mostrar.
+
+Un **punto** en **Filtrar filas** o **Filtrar columnas** indica que hay un filtro de filas activo o una columna oculta, así lo ves aunque el panel esté cerrado.
 
 #### 13. Exportar a Excel
 
@@ -894,6 +979,13 @@ Actualiza la página (F5 o Ctrl + R). El trabajo del PDF anterior se pierde si n
 - URLs editadas
 - El producto elegido en cada fila multimatch
 - Filas manuales: su posición, código, título, página y el producto del feed con el que coincidían
+- En las filas manuales dibujadas en el PDF, su rectángulo como `coords` (página, y x, y, ancho, alto en puntos del PDF desde la esquina superior izquierda de la página):
+
+  ```json
+  "coords": { "page": 18, "x": 120.5, "y": 260.1, "width": 80, "height": 55.3 }
+  ```
+
+  Las filas manuales creadas con la línea **+** no tienen `coords`.
 - Qué imágenes están elegidas (por número de imagen), en las filas donde alguna está apagada
 - El UTM, los valores de **Crear secciones** y las opciones agregadas en **Ajustes adicionales**
 
@@ -902,7 +994,7 @@ La configuración de la vista (filtros, columnas ocultas, paneles abiertos) no s
 **Continuar:** en la pantalla de inicio, haz clic en **Continuar un proyecto**. La caja se divide en dos: suelta el **PDF original** en la mitad izquierda y el **JSON** en la derecha. Con los dos cargados, el proyecto se abre:
 
 1. El PDF se vuelve a leer y el feed se vuelve a consultar, así que los datos del feed (nombres, links, imágenes) están al día.
-2. Tus cambios guardados se aplican encima. Las filas manuales que se habían revisado en el feed se vuelven a revisar.
+2. Tus cambios guardados se aplican encima. Las filas manuales que se habían revisado en el feed se vuelven a revisar. Los rectángulos dibujados vuelven a aparecer en morado.
 3. Se agregan las opciones de **Ajustes adicionales** que este navegador todavía no tiene.
 
 El PDF tiene que ser el mismo archivo: mismo nombre, mismo número de páginas y los mismos productos en el mismo orden. Si no lo es, no se carga nada y un error dice qué es distinto. Cambia cualquiera de los dos archivos para intentar de nuevo.
@@ -963,7 +1055,9 @@ Este proyecto se entrega sin soporte oficial. Si quieres cambiar algo:
 - **Lógica de la tabla y filas multimatch:** `js/ui/table.js`
 - **Ventana de selección de multimatch:** `js/ui/quick.js`
 - **Coincidencias del feed y listas de opciones:** `js/feed/lookup.js` y `feed_server.py`
-- **Botones de copiar, pegar y enlace:** `js/ui/buttons.js`
+- **Botones de copiar, pegar, leer del PDF y enlace:** `js/ui/buttons.js`
+- **Dibujar en el PDF (Dibujar, leer el título del PDF):** `js/ui/draw.js`
+- **Pastillas y paneles de la barra de herramientas:** `js/ui/toolbar.js` (el HTML en `index.html`)
 - **Imágenes, modo selección y captura en ZIP:** `js/ui/images.js`
 - **Ventana Crear secciones:** `js/ui/sections.js`
 - **Vista previa del PDF, divisor y colapso:** `js/ui/preview.js` (ancho mínimo en `js/config.js`, `SIDEBAR_MIN`)

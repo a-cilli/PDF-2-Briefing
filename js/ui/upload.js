@@ -53,7 +53,6 @@ export async function handleFile(file, project = null) {
     state.numPages = doc.numPages;
     state.sections = {};
     state.rows = autoRows;
-    renderSidebar(doc, state.rows);
 
     // La tabla no se muestra hasta que el feed esté listo.
     progressText.textContent = 'PDF listo. Esperando el feed…';
@@ -87,6 +86,8 @@ export async function handleFile(file, project = null) {
       setStatus(feedMsg);
     }
 
+    // Después de aplicar el proyecto, así también salen los rectángulos dibujados que traía.
+    renderSidebar(doc, state.rows);
     showWorkspace();
     renderTable();
   } catch (err) {

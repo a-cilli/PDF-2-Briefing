@@ -43,6 +43,12 @@ function manualEntry(r) {
     feedId: r.feedId || null,   // informativo: con qué producto coincidía al guardar
     feedTitle: r.feedTitle || null
   };
+  // Rectángulo dibujado en la vista previa, en puntos del PDF (origen arriba a la izquierda).
+  // Las manuales creadas desde la tabla no tienen.
+  const loc = r.locs?.[0];
+  if (loc) {
+    entry.coords = { page: loc.page, x: loc.x, y: loc.y - loc.h, width: loc.w, height: loc.h };
+  }
   if (r.urlEdited) entry.url = r.url;
   const images = imageSelection(r);
   if (images) entry.images = images;

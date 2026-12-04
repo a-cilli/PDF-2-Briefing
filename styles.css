@@ -327,50 +327,110 @@ button { font: inherit; cursor: pointer; }
 
 /* =====================================================================
    4. HERRAMIENTAS (segunda fila)
-   Izquierda: dos líneas (Filas y Columnas). Derecha: botones.
+   Una línea: pestañas a la izquierda, acciones a la derecha.
+   Debajo, un panel por pestaña abierta (filtros de filas, columnas, imágenes).
    ===================================================================== */
 
 .tools-row {
   display: flex;
-  align-items: center;
-  gap: 1.5rem;
-  padding: 0.6rem 0.8rem;
+  flex-direction: column;
+  padding: 0.4rem 0.5rem;
   background: #fff;
   border: 1px solid var(--line);
   border-radius: var(--radius);
   box-shadow: var(--shadow);
 }
-.tools-main {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 0.6rem;
-}
-.tools-line {
+.tools-bar {
   display: flex;
   align-items: center;
-  gap: 0.75rem;
+  gap: 0.5rem 1rem;
   flex-wrap: wrap;
 }
-.tools-label {
-  flex: none;
-  width: 150px;
-  font-size: 11px;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  color: var(--muted);
-  white-space: nowrap;
+
+/* Pestañas: pastillas que abren su panel. Abierta = color de acento. */
+.tool-tabs { display: flex; gap: 0.3rem; flex-wrap: wrap; }
+.tool-tab {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.3rem 0.7rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: #fff;
+  color: #374151;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.3;
+  transition: 0.15s;
 }
-.tools-line .link-btn { margin-left: 0.25rem; }
+.tool-tab::after {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-right: 1.6px solid currentColor;
+  border-bottom: 1.6px solid currentColor;
+  transform: translateY(-2px) rotate(45deg);
+  opacity: 0.6;
+  transition: transform 0.15s;
+}
+.tool-tab[aria-expanded="true"]::after { transform: translateY(1px) rotate(-135deg); }
+.tool-tab:hover { border-color: #c7cbe0; }
+.tool-tab[aria-expanded="true"] {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.tool-tab:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+/* Hay un filtro o columnas ocultas: punto de aviso */
+.tool-tab.has-change::before {
+  content: "";
+  position: absolute;
+  top: -2px;
+  right: -2px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 0 2px #fff;
+}
+
+/* Acciones: todas en una línea, a la derecha */
 .tools-actions {
-  flex: none;
   margin-left: auto;
   display: flex;
   align-items: center;
-  gap: 0.6rem;
+  gap: 0.4rem;
+  flex-wrap: wrap;
+  justify-content: flex-end;
 }
+.tools-actions .btn {
+  font-size: 12px;
+  padding: 0.32rem 0.7rem;
+  border-radius: 8px;
+  white-space: nowrap;
+}
+.tools-actions .utm-field { margin-right: 0.2rem; }
+.tools-actions .utm-field input { width: 150px; padding: 0.3rem 0.5rem; }
+
+/* Panel de una pestaña: una franja gris debajo de la barra */
+.tool-panel {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  flex-wrap: wrap;
+  margin-top: 0.4rem;
+  padding: 0.35rem 0.45rem;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #fafbfc;
+}
+.tool-panel[hidden] { display: none; }
+.tool-panel .link-btn { margin-left: 0.3rem; }
+.tool-panel .chip,
+.tool-panel .col-toggle { padding: 0.22rem 0.6rem; }
+.tool-panel .btn.sm { padding: 0.28rem 0.65rem; }
+.tool-sep { width: 1px; align-self: stretch; margin: 0.1rem 0.2rem; background: var(--line); }
 
 /* Chips de resumen (filas) */
 .chips { display: flex; flex-wrap: wrap; gap: 0.4rem; }
@@ -698,6 +758,75 @@ body.modal-open { overflow: hidden; }
 .hit[data-state="notitle"] { --hit: 234, 179, 8; --hit-ink: #854d0e; }
 .hit[data-state="multi"]   { --hit: 234, 88, 12; }
 .hit[data-state="nomatch"] { --hit: 107, 114, 128; }
+.hit[data-state="manual"],
+.hit.draft                 { --hit: 147, 51, 234; }   /* morado: rectángulo dibujado a mano */
+
+/* Rectángulo dibujado: puede ser grande, así que el número es una etiqueta fija arriba a la derecha
+   y el recuadro no crece al pasar el mouse. */
+.hit.drawn { border-radius: 4px; }
+.hit.drawn::after {
+  left: auto;
+  right: -1.5px;
+  border-left: 1.5px solid rgba(var(--hit), 0.9);
+  border-radius: 0 4px 0 4px;
+  height: 16px;
+  min-width: 16px;
+  padding: 0 3px;
+  font-size: 10px;
+}
+.hit.drawn:hover { transform: none; }
+.hit.draft { pointer-events: none; --hit-a: 0.18; border-style: dashed; border-radius: 4px; }
+
+/* Botón "Dibujar": fijo arriba de la vista previa, aparece al pasar el mouse. */
+/* La barra mide 0 px de alto para no empujar las páginas; el botón flota encima.
+   align-items: flex-start evita que el botón se estire a esos 0 px. */
+.draw-bar {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  height: 0;
+  margin-bottom: -0.9rem;   /* anula el gap de la vista previa */
+  display: flex;
+  justify-content: flex-end;
+  align-items: flex-start;
+}
+.draw-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin: 6px 6px 0 0;
+  padding: 5px 11px 5px 9px;
+  border: 1px solid #dcc8f7;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.96);
+  color: #7e22ce;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08), 0 4px 12px rgba(126, 34, 206, 0.15);
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(-3px);
+  transition: opacity 0.15s, transform 0.15s, background 0.15s, color 0.15s;
+}
+.draw-btn svg { flex: none; }
+.sidebar:hover .draw-btn,
+.sidebar.drawing .draw-btn,
+.draw-btn:focus-visible { opacity: 1; pointer-events: auto; transform: none; }
+.draw-btn:hover { background: #f5efff; border-color: #c4a4f0; }
+.draw-btn:focus { outline: none; }
+.draw-btn:focus-visible { box-shadow: 0 0 0 3px rgba(147, 51, 234, 0.35); }
+.sidebar.drawing .draw-btn { background: #9333ea; border-color: #9333ea; color: #fff; }
+.sidebar.drawing .draw-btn:hover { background: #7e22ce; border-color: #7e22ce; }
+.sidebar.drawing .page,
+.sidebar.picking .page { cursor: crosshair; touch-action: none; user-select: none; }
+.sidebar.drawing .hit,
+.sidebar.picking .hit { pointer-events: none; }
+
+/* Leer texto del PDF para una celda: rectángulo azul y aviso en el borde de la vista previa */
+.hit.draft.pick { --hit: 37, 99, 235; }
+.sidebar.picking { box-shadow: inset 0 0 0 2px var(--accent); }
 
 /* Número de fila: cuadrado pegado al borde derecho, con la misma altura que el recuadro.
    container-type permite que el tamaño de letra dependa de esa altura (cqh). */
@@ -1355,7 +1484,6 @@ tr.gap.locked:hover td {
 }
 
 /* Carrito de imágenes en Herramientas */
-.tools-images { align-items: center; }
 .img-cart {
   display: flex;
   align-items: center;
@@ -1876,7 +2004,9 @@ tr.multi-row td {
   border-bottom: 1px solid var(--line);
   background: #fafbfc;
 }
-.qs-hint { font-size: 12px; color: var(--muted); font-weight: 600; }
+.qs-hint { font-size: 12px; color: var(--muted); font-weight: 600; margin-left: auto; }
+.qs-bar-label { font-size: 12px; color: var(--ink); font-weight: 600; }
+.qs-bar .btn { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 12px; }
 
 .qs-body {
   flex: 1;
@@ -2016,31 +2146,8 @@ tr.multi-row td {
 }
 
 /* =====================================================================
-   19. HERRAMIENTAS: grupos con fondo, botones del lado derecho
+   19. HERRAMIENTAS: colores de los botones del lado derecho
    ===================================================================== */
-
-/* Filas y columnas usan el mismo contenedor gris que Imágenes.
-   .img-cart ya aporta el fondo; .chips y .col-toggles solo ordenan los elementos. */
-.img-cart.chips,
-.img-cart.col-toggles { flex-wrap: wrap; }
-
-/* Lado derecho: dos botones arriba, Exportar Excel abajo */
-.tools-actions {
-  flex-direction: column;
-  align-items: stretch;
-  gap: 0.5rem;
-}
-.tools-actions-top {
-  display: flex;
-  gap: 0.6rem;
-}
-/* UTM arriba de los dos botones, ocupando todo el ancho */
-.tools-actions .utm-field input {
-  flex: 1;
-  width: auto;
-  min-width: 0;
-  padding: 0.4rem 0.6rem;
-}
 
 /* Buscar manuales en feed: mismo lila que las filas manuales */
 .btn.manual-btn {
@@ -2057,8 +2164,6 @@ tr.multi-row td {
   color: #9a4a0a;
 }
 .btn.multi-btn:hover:not(:disabled) { border-color: #e8893a; }
-/* Ambas filas de botones: cada botón ocupa la mitad del ancho */
-.tools-actions-top > .btn { flex: 1 1 0; min-width: 0; }
 
 /* =====================================================================
    MODAL: CREAR SECCIONES
@@ -2159,13 +2264,6 @@ tr.multi-row td {
 }
 body.fill-dragging, body.fill-dragging * { cursor: crosshair !important; user-select: none; }
 
-/* Botones del panel de herramientas: un poco más pequeños y siempre en una sola línea */
-.tools-actions .btn {
-  font-size: 12px;
-  padding: 0.45rem 0.75rem;
-  white-space: nowrap;
-}
-.tools-actions-top { gap: 0.5rem; }
 
 /* Ayuda · Filtros y columnas: cada grupo de etiquetas en una sola fila, con texto pequeño */
 .mk-bar.mk-oneline { flex-wrap: nowrap; gap: 0.3rem; overflow-x: auto; }

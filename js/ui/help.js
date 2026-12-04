@@ -15,7 +15,9 @@ const PASTE_ICON = `<svg ${ICON_ATTR}><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 
 const LINK_ICON = `<svg ${ICON_ATTR}><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>`;
 const CHANGE_ICON = `<svg ${ICON_ATTR}><path d="M3 12a9 9 0 0 1 15-6.7L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-15 6.7L3 16"/><path d="M3 21v-5h5"/></svg>`;
 const IMG_ICON = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="M21 15l-5-5L5 21"/></svg>`;
-const PICTURE_PH = `<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="M21 15l-5-5L5 21"/></svg>`;
+const PICK_ICON = `<svg ${ICON_ATTR}><path d="M3 8V5a2 2 0 0 1 2-2h3M16 3h3a2 2 0 0 1 2 2v3M21 16v3a2 2 0 0 1-2 2h-3M8 21H5a2 2 0 0 1-2-2v-3"/><path d="M9 9h6M12 9v7"/></svg>`;
+const PEN_ICON = `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/></svg>`;
+const PICTURE_PH =`<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="M21 15l-5-5L5 21"/></svg>`;
 
 // Textos según el idioma, para las etiquetas de las maquetas.
 const T = (lang, en, es) => (lang === 'en' ? en : es);
@@ -60,7 +62,22 @@ const visRows = () => `
     <div class="mk-row mk-gray"><input type="checkbox" tabindex="-1" /><span>389514</span><span>Desactivada</span></div>
   </div>`;
 
+// Página de la vista previa con el botón Dibujar y un rectángulo morado ya dibujado.
+const visDrawPage = () => `
+  <div class="mock" style="display:flex;justify-content:center">
+    <div class="page" style="width:240px;height:150px;background:#fff">
+      <div style="position:absolute;top:8px;right:8px">
+        <span class="draw-btn" style="opacity:1;pointer-events:none;transform:none;margin:0">${PEN_ICON}<span>Dibujar</span></span>
+      </div>
+      <div style="position:absolute;left:24px;top:56px;width:90px;height:7px;border-radius:3px;background:#d1d5db"></div>
+      <div style="position:absolute;left:24px;top:70px;width:70px;height:7px;border-radius:3px;background:#e5e7eb"></div>
+      <div style="position:absolute;left:24px;top:84px;width:80px;height:7px;border-radius:3px;background:#e5e7eb"></div>
+      <div class="hit drawn" data-state="manual" data-n="7" style="left:16px;top:48px;width:110px;height:52px;pointer-events:none"></div>
+    </div>
+  </div>`;
+
 const visManual = lang => `
+  <div class="mk-caption">${T(lang, 'Option 1: the + line between rows', 'Opción 1: la línea + entre filas')}</div>
   <div class="mock">
     <div class="mk-stack">
       <div class="mk-row"><input type="checkbox" checked tabindex="-1" /><span>421804</span><span class="mk-muted">Sofá Naomi</span></div>
@@ -68,7 +85,9 @@ const visManual = lang => `
       <div class="mk-row mk-lila"><input type="checkbox" checked tabindex="-1" /><span>pm-4218043</span><span class="mk-muted">${T(lang, 'Manual row', 'Fila manual')}</span></div>
     </div>
   </div>
-  <div class="mk-caption">${T(lang, 'Tools → Search manual rows in feed', 'Herramientas → Buscar manuales en feed')}</div>
+  <div class="mk-caption">${T(lang, 'Option 2: Dibujar on the PDF preview', 'Opción 2: Dibujar en la vista previa')}</div>
+  ${visDrawPage()}
+  <div class="mk-caption">${T(lang, 'Herramientas → Buscar manuales en feed', 'Herramientas → Buscar manuales en feed')}</div>
   <div class="mock mk-action">
     <span class="btn" tabindex="-1">Buscar manuales en feed</span>
   </div>`;
@@ -96,7 +115,9 @@ const visMulti = lang => `
 const visQuick = lang => `
   <div class="mock">
     <div class="mk-bar">
-      <span class="btn sm primary" tabindex="-1">${T(lang, 'Elegir en todas las filas', 'Elegir en todas las filas')}</span>
+      <span class="qs-bar-label">${T(lang, 'Elegir en todas las filas (46):', 'Elegir en todas las filas (46):')}</span>
+      <span class="btn sm primary" tabindex="-1">pm-{código}#</span>
+      <span class="btn sm primary" tabindex="-1">1ª pr-{código}#-#</span>
       <span class="qs-hint">Opción 1: pm-4090623</span>
     </div>
     <div class="qs-badges">
@@ -154,6 +175,11 @@ const visImages = lang => `
 
 const visImageTools = () => `
   <div class="mk-caption">Herramientas → Imágenes</div>
+  <div class="mock mk-bar">
+    <span class="tool-tab" aria-expanded="false">Filtrar filas</span>
+    <span class="tool-tab" aria-expanded="false">Filtrar columnas</span>
+    <span class="tool-tab" aria-expanded="true">Imágenes</span>
+  </div>
   <div class="mock">
     <div class="mk-tools">
       <span class="btn sm" tabindex="-1">Activar todas</span>
@@ -193,6 +219,7 @@ const visLinks = lang => `
       <div class="mk-gh">URL</div>
       <div class="mk-gc">
         <span class="mk-txt">Sofá Naomi</span>
+        <button class="copy-btn" tabindex="-1" type="button" style="right:66px">${PICK_ICON}</button>
         <button class="copy-btn" tabindex="-1" type="button" style="right:36px">${PASTE_ICON}</button>
         <button class="copy-btn" tabindex="-1" type="button">${COPY_ICON}</button>
       </div>
@@ -202,12 +229,30 @@ const visLinks = lang => `
       </div>
     </div>
   </div>
+  <div class="mk-caption">${T(lang, 'Título buttons, left to right: read from PDF · paste · copy', 'Botones de Título, de izquierda a derecha: leer del PDF · pegar · copiar')}</div>
   <div class="mk-caption">${T(lang, 'Editable: double-click Título or URL', 'Editable: doble clic en Título o URL')}</div>`;
 
 // Las mismas etiquetas que en Herramientas, cada grupo en una sola fila.
 const COL_NAMES = ['Activo', '#', 'SKU', 'ID en feed', 'Título', 'Nombre en feed', 'Precio original', 'Precio final', 'URL', 'Página'];
 
-const visFilters = () => `
+const visFilters = lang => `
+  <div class="mock">
+    <div class="mk-bar" style="justify-content:space-between">
+      <span style="display:flex;gap:0.3rem;flex-wrap:wrap">
+        <span class="tool-tab has-change" aria-expanded="true">Filtrar filas</span>
+        <span class="tool-tab" aria-expanded="true">Filtrar columnas</span>
+        <span class="tool-tab" aria-expanded="false">Imágenes</span>
+      </span>
+      <span style="display:flex;gap:0.3rem;flex-wrap:wrap;align-items:center">
+        <span class="mk-field">UTM</span>
+        <span class="btn sm manual-btn" tabindex="-1">Buscar manuales en feed</span>
+        <span class="btn sm multi-btn" tabindex="-1">Selección de multimatch</span>
+        <span class="btn sm" tabindex="-1">Crear secciones</span>
+        <span class="btn sm primary" tabindex="-1">Exportar Excel</span>
+      </span>
+    </div>
+  </div>
+  <div class="mk-caption">${T(lang, 'Open panels: Filtrar filas and Filtrar columnas. The dot means a row filter is on.', 'Paneles abiertos: Filtrar filas y Filtrar columnas. El punto indica que hay un filtro de filas activo.')}</div>
   <div class="mock">
     <div class="mk-bar mk-oneline">
       <span class="chip filterable on">102 filas</span>
@@ -390,6 +435,7 @@ const PAGES = [
           <li><strong>Gray, struck through:</strong> deactivated. It won't be exported.</li>
         </ul>
         <p>Double-click a title, SKU, or page to edit it. Press Enter to save or Escape to cancel.</p>
+        <p><strong>Boxes on the PDF preview</strong> show where each code is, with the row number next to it: blue = OK, yellow = no title, orange = multimatch without a choice, gray = not in the feed, <strong>purple</strong> = a manual product you drew (page 4). Click a box to jump to its row.</p>
         <p><strong>PDF preview:</strong> drag the line between the preview and the table to resize it (minimum 154 px). If you drag it narrower, the preview turns red: let go and it collapses into a thin column. Click <strong>›</strong> at the top of that column to open it again.</p>`,
       es: `
         <p>Cada fila es un producto. Usa la casilla de <strong>Activo</strong> para incluir o excluir una fila. Haz clic en el número de fila para ir a ese producto en la vista previa del PDF.</p>
@@ -403,6 +449,7 @@ const PAGES = [
           <li><strong>Gris tachado:</strong> desactivada. No se exporta.</li>
         </ul>
         <p>Haz doble clic en un título, SKU o página para editarlo. Enter guarda y Escape cancela.</p>
+        <p><strong>Recuadros en la vista previa:</strong> marcan dónde está cada código, con el número de fila al lado: azul = bien, amarillo = sin título, naranja = multimatch sin elegir, gris = no está en el feed, <strong>morado</strong> = producto manual que dibujaste (página 4). Haz clic en un recuadro para ir a su fila.</p>
         <p><strong>Vista previa del PDF:</strong> arrastra la línea entre la vista previa y la tabla para cambiar su ancho (mínimo 154 px). Si la arrastras más angosta, la vista previa se pinta de rojo: al soltar se colapsa en una columna delgada. Haz clic en <strong>›</strong>, arriba de esa columna, para volver a abrirla.</p>`
     },
     visual: visRows
@@ -412,10 +459,20 @@ const PAGES = [
     title: { en: 'Adding and checking products', es: 'Agregar y revisar productos' },
     body: {
       en: `
-        <p>To add a product that the PDF didn't capture well, move the mouse between two rows and click the <strong>+</strong> that appears on the line between them. A new manual row is created there. Double-click its SKU to type the code. You can also set or change its <strong>Página</strong> (Page) by double-clicking that column. Delete manual rows with the trash icon.</p>
+        <p>There are two ways to add a product that the PDF didn't capture well:</p>
+        <ul>
+          <li><strong>The + line:</strong> move the mouse between two rows and click the <strong>+</strong> that appears on the line between them. A manual row is created there, with no position on the PDF.</li>
+          <li><strong>Draw it on the PDF:</strong> hover over the PDF preview and click <strong>Dibujar</strong> (Draw) at its top right. Drag a rectangle over the product: it stays in <strong>purple</strong> and a manual row is created on that page, placed in the table by its position (top to bottom, then left to right). You can draw several in a row. Click <strong>Terminar</strong> (Finish) or press <strong>Esc</strong> to stop.</li>
+        </ul>
+        <p>In both cases the SKU cell opens so you can type the code. Double-click <strong>Página</strong> (Page) to change the page; on a drawn row this removes its rectangle, because it belonged to the old page. Delete manual rows with the trash icon, which also removes the rectangle. Drawn rectangles are saved in the project JSON (page 16).</p>
         <p>To check manual products against the feed, open <strong>Herramientas</strong> (Tools) and click <strong>Buscar manuales en feed</strong> (Search manual rows in feed). Rows turn teal if found and coral if not. You can search by a 6-digit code (<code>421804</code>) or a full feed ID (<code>pm-4218043</code>).</p>`,
       es: `
-        <p>Para agregar un producto que el PDF no capturó bien, pasa el mouse entre dos filas y haz clic en el <strong>+</strong> que aparece sobre la línea entre ellas. Se crea una fila manual ahí. Haz doble clic en su SKU para escribir el código. También puedes escribir o cambiar su <strong>Página</strong> con doble clic en esa columna. Elimina filas manuales con el ícono de papelera.</p>
+        <p>Hay dos formas de agregar un producto que el PDF no capturó bien:</p>
+        <ul>
+          <li><strong>La línea +:</strong> pasa el mouse entre dos filas y haz clic en el <strong>+</strong> que aparece sobre la línea entre ellas. Se crea una fila manual ahí, sin posición en el PDF.</li>
+          <li><strong>Dibujarlo en el PDF:</strong> pasa el mouse sobre la vista previa y haz clic en <strong>Dibujar</strong>, arriba a la derecha. Arrastra un rectángulo sobre el producto: queda en <strong>morado</strong> y se crea una fila manual en esa página, colocada en la tabla según su posición (de arriba a abajo y de izquierda a derecha). Puedes dibujar varios seguidos. Haz clic en <strong>Terminar</strong> o pulsa <strong>Esc</strong> para salir.</li>
+        </ul>
+        <p>En los dos casos se abre la celda SKU para que escribas el código. Haz doble clic en <strong>Página</strong> para cambiar la página; en una fila dibujada eso quita su rectángulo, porque era de la página anterior. Elimina filas manuales con el ícono de papelera, que también quita el rectángulo. Los rectángulos dibujados se guardan en el JSON del proyecto (página 16).</p>
         <p>Para revisar productos manuales contra el feed, abre <strong>Herramientas</strong> y haz clic en <strong>Buscar manuales en feed</strong>. Las filas se pintan de verde azulado si se encuentran y de coral si no. Puedes buscar por código de 6 dígitos (<code>421804</code>) o por ID completo del feed (<code>pm-4218043</code>).</p>`
     },
     visual: visManual
@@ -452,7 +509,7 @@ const PAGES = [
         <ul>
           <li><strong>Left column:</strong> every multimatch row, with its PDF SKU and, if chosen, its feed ID and name. Click a row to open it.</li>
           <li><strong>Badges:</strong> <strong>Multimatch sin elegir</strong> and <strong>Multimatch elegido</strong> filter the left column. Both are on by default. Click one to hide or show that group.</li>
-          <li><strong>Elegir en todas las filas</strong> (top) applies the highlighted option to every unpicked row that follows the same pattern. The status line shows how many rows were filled.</li>
+          <li><strong>Bulk buttons</strong> (top) apply to the rows the badges show: with both badges on, every multimatch row (already chosen rows are changed too); with only <strong>Multimatch sin elegir</strong>, only unpicked rows; with only <strong>Multimatch elegido</strong>, only chosen rows. <strong>pm-{código}#</strong> chooses the option <code>pm-</code> + 7 digits that contain the PDF code (for example <code>pm-8820913</code>). <strong>1ª pr-{código}#-#</strong> chooses the first option <code>pr-</code> + 7 digits that contain the code + <code>-#</code> (for example <code>pr-8820912-1</code>). Rows without that kind of option are left as they were. The status line shows how many rows were filled.</li>
           <li><strong>Options table:</strong> the PDF SKU is highlighted in each option's ID and SKU. Click <strong>Elegir</strong> to choose an option for the current row. The window moves to the next row.</li>
         </ul>
         <p><strong>Keys:</strong> <strong>1 to 9</strong> choose that option, <strong>↑ ↓</strong> highlight an option, <strong>← →</strong> move between rows, and <strong>Esc</strong> closes the window.</p>`,
@@ -461,7 +518,7 @@ const PAGES = [
         <ul>
           <li><strong>Columna izquierda:</strong> cada fila con multimatch, con su SKU del PDF y, si ya se eligió, su ID y nombre del feed. Haz clic en una fila para abrirla.</li>
           <li><strong>Badges:</strong> <strong>Multimatch sin elegir</strong> y <strong>Multimatch elegido</strong> filtran la columna izquierda. Ambos empiezan activos. Haz clic en uno para ocultar o mostrar ese grupo.</li>
-          <li><strong>Elegir en todas las filas</strong> (arriba) aplica la opción resaltada a todas las filas sin elegir que sigan el mismo patrón. La línea de estado indica cuántas filas se llenaron.</li>
+          <li><strong>Botones de arriba</strong>: se aplican a las filas que muestran los badges: con los dos activos, a todas las filas con multimatch (las ya elegidas también cambian); solo con <strong>Multimatch sin elegir</strong>, solo a las sin elegir; solo con <strong>Multimatch elegido</strong>, solo a las elegidas. <strong>pm-{código}#</strong> elige la opción <code>pm-</code> + 7 dígitos que contienen el código del PDF (por ejemplo <code>pm-8820913</code>). <strong>1ª pr-{código}#-#</strong> elige la primera opción <code>pr-</code> + 7 dígitos que contienen el código + <code>-#</code> (por ejemplo <code>pr-8820912-1</code>). Las filas sin ese tipo de opción quedan como estaban. La línea de estado indica cuántas filas se llenaron.</li>
           <li><strong>Tabla de opciones:</strong> el SKU del PDF se resalta en el ID y en el SKU de cada opción. Haz clic en <strong>Elegir</strong> para elegir una opción para la fila actual. La ventana pasa a la siguiente fila.</li>
         </ul>
         <p><strong>Teclas:</strong> <strong>1 a 9</strong> eligen esa opción, <strong>↑ ↓</strong> resaltan una opción, <strong>← →</strong> cambian de fila y <strong>Esc</strong> cierra la ventana.</p>`
@@ -473,11 +530,15 @@ const PAGES = [
     title: { en: 'Links, copy buttons, and editable columns', es: 'Enlaces, copiar y columnas editables' },
     body: {
       en: `
-        <p>Hover over a title or feed name to see the <strong>copy</strong> button. On the <strong>Título</strong> (Title) column, a <strong>paste</strong> button also appears: it replaces the title with the text on your clipboard. The browser may ask for permission to read the clipboard the first time. Hover over a URL to see the <strong>link</strong> button, which opens the product page in a new tab without the query string.</p>
+        <p>Hover over a title or feed name to see the <strong>copy</strong> button. On the <strong>Título</strong> (Title) column, a <strong>paste</strong> button also appears: it replaces the title with the text on your clipboard. The browser may ask for permission to read the clipboard the first time.</p>
+        <p><strong>Read the title from the PDF:</strong> on the <strong>Título</strong> column, the leftmost button (a dashed frame with a T) opens the PDF preview at that row and turns its border blue. Drag a rectangle over the text you want: when you let go, that text replaces the title. Words cut in half by the rectangle are left out, and words split with a hyphen at the end of a line are joined. Press <strong>Esc</strong> to cancel. If the text is part of an image, nothing is found and a message says so.</p>
+        <p>Hover over a URL to see the <strong>link</strong> button, which opens the product page in a new tab without the query string.</p>
         <p><strong>Editable columns:</strong> Title and URL can be edited in every row. Double-click the cell, type, then press Enter to save or Escape to cancel. In manual rows, SKU and Page can be edited as well. ID en feed, Nombre en feed, and the prices are read-only.</p>
         <p>Type a UTM in the <strong>UTM</strong> field in <strong>Herramientas</strong> (Tools), for example <code>utm_source=ig</code>. It is added to every URL in orange, and it is included in the Excel export. The saved URL doesn't change, and the link button never includes the UTM.</p>`,
       es: `
-        <p>Pasa el mouse sobre un título o nombre en feed para ver el botón de <strong>copiar</strong>. En la columna <strong>Título</strong> también aparece un botón de <strong>pegar</strong>: reemplaza el título por el texto que tengas en el portapapeles. La primera vez el navegador puede pedir permiso para leer el portapapeles. Pasa el mouse sobre una URL para ver el botón de <strong>enlace</strong>, que abre la página del producto en una pestaña nueva sin el querystring.</p>
+        <p>Pasa el mouse sobre un título o nombre en feed para ver el botón de <strong>copiar</strong>. En la columna <strong>Título</strong> también aparece un botón de <strong>pegar</strong>: reemplaza el título por el texto que tengas en el portapapeles. La primera vez el navegador puede pedir permiso para leer el portapapeles.</p>
+        <p><strong>Leer el título del PDF:</strong> en la columna <strong>Título</strong>, el botón de más a la izquierda (un marco punteado con una T) abre la vista previa en esa fila y pinta su borde de azul. Arrastra un rectángulo sobre el texto que quieras: al soltar, ese texto reemplaza el título. Las palabras que el rectángulo corta por la mitad no se incluyen, y las palabras partidas con guion al final de una línea se unen. Pulsa <strong>Esc</strong> para cancelar. Si el texto es parte de una imagen, no se encuentra nada y un mensaje lo indica.</p>
+        <p>Pasa el mouse sobre una URL para ver el botón de <strong>enlace</strong>, que abre la página del producto en una pestaña nueva sin el querystring.</p>
         <p><strong>Columnas editables:</strong> Título y URL se pueden editar en todas las filas. Haz doble clic en la celda, escribe y luego presiona Enter para guardar o Escape para cancelar. En las filas manuales también se pueden editar SKU y Página. ID en feed, Nombre en feed y los precios son solo de lectura.</p>
         <p>Escribe un UTM en el campo <strong>UTM</strong> en <strong>Herramientas</strong>, por ejemplo <code>utm_source=ig</code>. Se agrega a cada URL en naranja y se incluye en la exportación a Excel. La URL guardada no cambia, y el botón de enlace nunca incluye el UTM.</p>`
     },
@@ -507,7 +568,7 @@ const PAGES = [
     title: { en: 'Image tools and capture', es: 'Herramientas de imágenes y captura' },
     body: {
       en: `
-        <p>In <strong>Herramientas → Imágenes</strong> (Tools → Images), these buttons act on all products at once:</p>
+        <p>Open <strong>Herramientas</strong> (Tools) and click the <strong>Imágenes</strong> (Images) pill on the left. These buttons act on all products at once:</p>
         <ul>
           <li><strong>Activar todas</strong> (Activate all): turns on every image.</li>
           <li><strong>Desactivar todas</strong> (Deactivate all): turns off every image.</li>
@@ -517,7 +578,7 @@ const PAGES = [
         <p><strong>Capturar y descargar ZIP</strong> (Capture and download ZIP) takes a screenshot of each active image at the largest size that fits your window, and downloads them as a ZIP. Chrome will ask you to share the current tab once. Keep the tab visible during the capture. Images come out at the size they appear on screen, so maximize your window for the best result.</p>
         <p>Each file is named with the feed ID only, for example <code>pm-4218043.png</code>. If a product has more than one active image, only the first one goes into the ZIP, so use <strong>Solo la 1ª</strong> or <strong>Solo la 2ª</strong> to choose which one.</p>`,
       es: `
-        <p>En <strong>Herramientas → Imágenes</strong> estos botones actúan sobre todos los productos a la vez:</p>
+        <p>Abre <strong>Herramientas</strong> y haz clic en la pastilla <strong>Imágenes</strong>, a la izquierda. Estos botones actúan sobre todos los productos a la vez:</p>
         <ul>
           <li><strong>Activar todas:</strong> activa todas las imágenes.</li>
           <li><strong>Desactivar todas:</strong> desactiva todas las imágenes.</li>
@@ -553,15 +614,27 @@ const PAGES = [
     visual: visPhotoMode
   },
   {
-    // 11: filtros y columnas
-    title: { en: 'Filters and columns', es: 'Filtros y columnas' },
+    // 11: barra de herramientas, filtros y columnas
+    title: { en: 'Tools bar, filters, and columns', es: 'Herramientas, filtros y columnas' },
     body: {
       en: `
-        <p>Under <strong>Herramientas</strong> (Tools), the filter chips show only the rows you pick: active, manual, no title, no match, in feed or out of feed, and the two multimatch groups. Filters only hide rows and never delete anything.</p>
-        <p>Under <strong>Columnas en tabla</strong> (Table columns), hiding a column only changes the view, not the Excel file.</p>`,
+        <p>Click <strong>Herramientas</strong> (Tools) in the top bar to show or hide the tools bar. It is one line:</p>
+        <ul>
+          <li><strong>Left, three pills:</strong> <strong>Filtrar filas</strong> (Filter rows), <strong>Filtrar columnas</strong> (Filter columns), and <strong>Imágenes</strong> (Images). Each one opens or closes its own panel below the bar. You can have several open. An open pill is colored.</li>
+          <li><strong>Right, the actions:</strong> the <strong>UTM</strong> field, <strong>Buscar manuales en feed</strong>, <strong>Selección de multimatch</strong>, <strong>Crear secciones</strong>, and <strong>Exportar Excel</strong>.</li>
+        </ul>
+        <p><strong>Filtrar filas:</strong> the chips show only the rows you pick: active, manual, no title, no match, in feed or out of feed, and the two multimatch groups. Filters only hide rows and never delete anything.</p>
+        <p><strong>Filtrar columnas:</strong> hiding a column only changes the view, not the Excel file. <strong>Mostrar todas</strong> (Show all) brings them all back.</p>
+        <p>A <strong>dot</strong> on <strong>Filtrar filas</strong> or <strong>Filtrar columnas</strong> means a filter is on or a column is hidden, even when that panel is closed.</p>`,
       es: `
-        <p>En <strong>Herramientas</strong>, los filtros muestran solo las filas que elijas: activas, manuales, sin título, sin match, en feed o fuera de feed, y los dos grupos de multimatch. Los filtros solo ocultan filas y nunca borran nada.</p>
-        <p>En <strong>Columnas en tabla</strong>, ocultar una columna solo cambia la vista, no el archivo de Excel.</p>`
+        <p>Haz clic en <strong>Herramientas</strong> en la barra superior para mostrar u ocultar la barra de herramientas. Es una sola línea:</p>
+        <ul>
+          <li><strong>Izquierda, tres pastillas:</strong> <strong>Filtrar filas</strong>, <strong>Filtrar columnas</strong> e <strong>Imágenes</strong>. Cada una abre o cierra su propio panel debajo de la barra. Puedes tener varios abiertos. La pastilla abierta se ve en color.</li>
+          <li><strong>Derecha, las acciones:</strong> el campo <strong>UTM</strong>, <strong>Buscar manuales en feed</strong>, <strong>Selección de multimatch</strong>, <strong>Crear secciones</strong> y <strong>Exportar Excel</strong>.</li>
+        </ul>
+        <p><strong>Filtrar filas:</strong> los filtros muestran solo las filas que elijas: activas, manuales, sin título, sin match, en feed o fuera de feed, y los dos grupos de multimatch. Los filtros solo ocultan filas y nunca borran nada.</p>
+        <p><strong>Filtrar columnas:</strong> ocultar una columna solo cambia la vista, no el archivo de Excel. <strong>Mostrar todas</strong> las vuelve a mostrar.</p>
+        <p>Un <strong>punto</strong> en <strong>Filtrar filas</strong> o <strong>Filtrar columnas</strong> indica que hay un filtro activo o una columna oculta, aunque el panel esté cerrado.</p>`
     },
     visual: visFilters
   },
@@ -658,14 +731,16 @@ const PAGES = [
     title: { en: 'Save and continue a project', es: 'Guardar y continuar un proyecto' },
     body: {
       en: `
-        <p><strong>Save:</strong> click <strong>Exportar JSON</strong> (Export JSON) in the top bar, next to the feed pill. It downloads a JSON file with every change you made to the data: deactivated rows, edited titles and URLs, the product chosen in each multimatch row, manual rows and what they matched, which images are selected, the UTM, the sections from <strong>Crear secciones</strong>, and the options you added in <strong>Ajustes adicionales</strong>. Filters, hidden columns, and other view settings are not saved.</p>
+        <p><strong>Save:</strong> click <strong>Exportar JSON</strong> (Export JSON) in the top bar, next to the feed pill. It downloads a JSON file with every change you made to the data: deactivated rows, edited titles and URLs, the product chosen in each multimatch row, manual rows and what they matched (drawn rows also save their rectangle as <code>coords</code>: page, x, y, width, and height in PDF points, measured from the top left of the page), which images are selected, the UTM, the sections from <strong>Crear secciones</strong>, and the options you added in <strong>Ajustes adicionales</strong>. Filters, hidden columns, and other view settings are not saved.</p>
+        <p>When you continue the project, the drawn rectangles appear in purple again.</p>
         <p><strong>Continue:</strong> on the start screen, click <strong>Continuar un proyecto</strong> (Continue a project). Drop the original PDF on the left half of the box and the JSON on the right. When both are in, the PDF is read again, the feed is checked again, and your changes are applied on top.</p>
         <ul>
           <li>The PDF must be the same file: same name, same pages, and the same products. If it isn't, nothing loads and an error says what's different.</li>
           <li>If the feed changed since you saved, a message lists what couldn't be applied, for example a chosen product that is no longer in the feed.</li>
         </ul>`,
       es: `
-        <p><strong>Guardar:</strong> haz clic en <strong>Exportar JSON</strong> en la barra superior, al lado de la pastilla del feed. Descarga un archivo JSON con todos los cambios que hiciste en los datos: filas desactivadas, títulos y URLs editados, el producto elegido en cada fila multimatch, las filas manuales y con qué coincidían, qué imágenes están elegidas, el UTM, las secciones de <strong>Crear secciones</strong> y las opciones que agregaste en <strong>Ajustes adicionales</strong>. Los filtros, las columnas ocultas y el resto de la vista no se guardan.</p>
+        <p><strong>Guardar:</strong> haz clic en <strong>Exportar JSON</strong> en la barra superior, al lado de la pastilla del feed. Descarga un archivo JSON con todos los cambios que hiciste en los datos: filas desactivadas, títulos y URLs editados, el producto elegido en cada fila multimatch, las filas manuales y con qué coincidían (las dibujadas también guardan su rectángulo como <code>coords</code>: página, x, y, ancho y alto en puntos del PDF, medidos desde la esquina superior izquierda), qué imágenes están elegidas, el UTM, las secciones de <strong>Crear secciones</strong> y las opciones que agregaste en <strong>Ajustes adicionales</strong>. Los filtros, las columnas ocultas y el resto de la vista no se guardan.</p>
+        <p>Al continuar el proyecto, los rectángulos dibujados vuelven a aparecer en morado.</p>
         <p><strong>Continuar:</strong> en la pantalla de inicio, haz clic en <strong>Continuar un proyecto</strong>. Suelta el PDF original en la mitad izquierda de la caja y el JSON en la derecha. Con los dos cargados, el PDF se vuelve a leer, el feed se vuelve a consultar y tus cambios se aplican encima.</p>
         <ul>
           <li>El PDF tiene que ser el mismo archivo: mismo nombre, mismas páginas y los mismos productos. Si no lo es, no se carga nada y un error dice qué es distinto.</li>

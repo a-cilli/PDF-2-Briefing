@@ -115,6 +115,36 @@ export function withPaste(td, onPaste) {
   return td;
 }
 
+const PICK_SVG = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+  <path d="M3 8V5a2 2 0 0 1 2-2h3M16 3h3a2 2 0 0 1 2 2v3M21 16v3a2 2 0 0 1-2 2h-3M8 21H5a2 2 0 0 1-2-2v-3"/><path d="M9 9h6M12 9v7"/>
+</svg>`;
+
+// Añade un botón "leer del PDF": al hacer clic se dibuja un rectángulo en la vista previa
+// y su texto reemplaza el de la celda (ver draw.js). Va a la izquierda de los demás botones.
+export function withPick(td, onClick) {
+  const others = td.querySelectorAll('.copy-btn').length;
+  td.classList.add('copyable');
+  td.style.paddingRight = `${(others + 1) * 30 + 12}px`;
+
+  const btn = document.createElement('button');
+  btn.type = 'button';
+  btn.className = 'copy-btn pick-btn';
+  btn.style.right = `${6 + others * 30}px`;
+  btn.title = 'Leer del PDF: dibuja un rectángulo sobre el texto';
+  btn.setAttribute('aria-label', 'Leer el texto de un rectángulo del PDF');
+  btn.innerHTML = PICK_SVG;
+
+  btn.addEventListener('click', e => {
+    e.stopPropagation();
+    e.preventDefault();
+    onClick();
+  });
+  btn.addEventListener('dblclick', e => e.stopPropagation());
+
+  td.appendChild(btn);
+  return td;
+}
+
 // Añade un botón de enlace al borde derecho de la celda.
 // Abre la URL sin querystring (todo lo que va desde "?") en una pestaña nueva.
 export function withOpenLink(td, getUrl) {

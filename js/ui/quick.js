@@ -128,7 +128,8 @@ function render() {
     els.pdfBody.replaceChildren();
     els.optBody.replaceChildren();
     els.optCount.textContent = '';
-    els.allBtn.disabled = true;
+    els.allPm.disabled = els.allPr.disabled = true;
+    els.bulkLabel.textContent = bulkLabel();
     els.hint.textContent = '';
     els.empty.hidden = false;
     els.empty.textContent = emptyMessage();
@@ -139,7 +140,11 @@ function render() {
   els.counter.textContent = `${idx + 1} de ${list.length}`;
   renderPdf(r);
   renderOptions(r);
-  els.allBtn.disabled = false;
+  // Cada botón se habilita solo si alguna fila visible tiene una opción de ese tipo.
+  const rows = bulkRows();
+  els.allPm.disabled = !rows.some(x => firstByRule(x, RULES.pm));
+  els.allPr.disabled = !rows.some(x => firstByRule(x, RULES.pr));
+  els.bulkLabel.textContent = bulkLabel();
   const sel = r.candidates[selIdx];
   els.hint.textContent = sel ? `Opción ${selIdx + 1}: ${sel.id}` : '';
 }
@@ -157,38 +162,51 @@ function choose(c) {
   afterChange(true);
 }
 
-// Convierte un ID de feed en patrón reemplazando el código del PDF por {C}.
-// Ejemplo: pm-4454333 con código 445433 -> "pm-{C}3".
-function patternOf(id, sku) {
-  const i = id.indexOf(sku);
-  if (i === -1) return null;
-  return id.slice(0, i) + '{C}' + id.slice(i + sku.length);
+// Reglas para elegir en todas las filas. Los 7 dígitos del ID contienen el código del PDF
+// (con un dígito extra antes o después): pm-8820913, pr-8820912-1, pr-3409062-1.
+const RULES = {
+  pm: { re: /^pm-(\d{7})$/i,       label: 'pm-{código}#' },
+  pr: { re: /^pr-(\d{7})-\d+$/i,   label: 'pr-{código}#-#' }
+};
+
+// Primera opción de la fila que cumple la regla (en el orden del feed).
+function firstByRule(row, rule) {
+  return row.candidates.find(c => {
+    const m = rule.re.exec(String(c.id || ''));
+    return m && m[1].includes(row.sku);
+  });
 }
 
-// Elige en todas las filas sin elegir la opción que siga el mismo patrón que la resaltada.
-function chooseAll() {
-  const r = list[idx];
-  const c = r && r.candidates[selIdx];
-  if (!c) return;
+// Filas a las que afectan los botones de arriba: las que muestran los badges
+// (sin elegir, elegidas o ambas). Una fila ya elegida se cambia a la opción de la regla.
+const bulkRows = () => list.filter(row => row.sku);
 
-  const tpl = patternOf(c.id, r.sku);
-  if (!tpl) {
-    setStatus('No se puede generalizar esta opción.');
-    return;
-  }
+// Texto delante de los botones: dice a qué filas van a afectar según los badges.
+function bulkLabel() {
+  const n = bulkRows().length;
+  const which = showPending && showPicked ? 'todas las filas'
+    : showPending ? 'las filas sin elegir'
+    : 'las filas elegidas';
+  return `Elegir en ${which} (${n}):`;
+}
 
+// Elige en las filas visibles la primera opción que siga la regla (pm o pr).
+// Las filas sin una opción de ese tipo se quedan como estaban.
+function chooseAll(key) {
+  const rule = RULES[key];
   let n = 0;
-  for (const row of state.rows) {
-    if (!isMulti(row) || row.picked || !row.sku) continue;
-    const want = tpl.replace('{C}', row.sku);
-    const m = row.candidates.find(x => x.id === want);
+  let skipped = 0;
+  for (const row of bulkRows()) {
+    const m = firstByRule(row, rule);
     if (m) {
       applyCandidate(row, m);
       n++;
-    }
+    } else skipped++;
   }
 
-  setStatus(`${n} fila${n === 1 ? '' : 's'} elegida${n === 1 ? '' : 's'} con el patrón ${tpl}`);
+  const plural = n === 1 ? '' : 's';
+  const rest = skipped ? ` · ${skipped} sin opción ${key}- (sin cambios)` : '';
+  setStatus(`${n} fila${plural} elegida${plural} con ${rule.label}${rest}`);
   afterChange(false);
 }
 
@@ -284,7 +302,9 @@ export function initQuick() {
           </div>
         </header>
         <div class="qs-bar">
-          <button type="button" id="qsAll" class="btn sm primary">Elegir en todas las filas</button>
+          <span id="qsBulkLabel" class="qs-bar-label"></span>
+          <button type="button" id="qsAllPm" class="btn sm primary" title="En las filas que muestran los badges, elige la opción pm- + 7 dígitos que contienen el código. Ej.: pm-8820913">pm-{código}#</button>
+          <button type="button" id="qsAllPr" class="btn sm primary" title="En las filas que muestran los badges, elige la primera opción pr- + 7 dígitos que contienen el código + -#. Ej.: pr-8820912-1">1ª pr-{código}#-#</button>
           <span id="qsHint" class="qs-hint"></span>
         </div>
         <div class="qs-body">
@@ -325,7 +345,9 @@ export function initQuick() {
   els = {
     modal: document.getElementById('quickModal'),
     counter: document.getElementById('qsCounter'),
-    allBtn: document.getElementById('qsAll'),
+    allPm: document.getElementById('qsAllPm'),
+    allPr: document.getElementById('qsAllPr'),
+    bulkLabel: document.getElementById('qsBulkLabel'),
     hint: document.getElementById('qsHint'),
     side: document.getElementById('qsSide'),
     empty: document.getElementById('qsEmpty'),
@@ -340,7 +362,8 @@ export function initQuick() {
 
   document.getElementById('quickSel').addEventListener('click', openQuick);
   els.modal.querySelectorAll('[data-qs-close]').forEach(b => b.addEventListener('click', closeQuick));
-  els.allBtn.addEventListener('click', chooseAll);
+  els.allPm.addEventListener('click', () => chooseAll('pm'));
+  els.allPr.addEventListener('click', () => chooseAll('pr'));
   els.prev.addEventListener('click', () => go(-1));
   els.next.addEventListener('click', () => go(1));
 

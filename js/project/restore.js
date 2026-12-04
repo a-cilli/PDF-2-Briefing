@@ -104,6 +104,10 @@ export async function applyProject(project, autoRows, feedOk) {
       r.sku = e.sku || '';
       if (Array.isArray(e.pages) && e.pages.length) r.pages = e.pages;
       if (e.title) setTitle(r, e.title);
+      const c = e.coords;
+      if (c && [c.page, c.x, c.y, c.width, c.height].every(Number.isFinite)) {
+        r.locs = [{ page: c.page, x: c.x, y: c.y + c.height, w: c.width, h: c.height }];
+      }
       rows.push(r);
       if (e.checked) manualPending.push([r, e]);
       else if ('url' in e) setUrl(r, e.url);

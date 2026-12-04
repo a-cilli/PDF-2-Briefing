@@ -1,14 +1,17 @@
 import { tbody, openExportBtn } from './dom.js';
 import { syncSectionsButton } from './sections.js';
+import { syncToolTabs } from './toolbar.js';
 import { state, requestRender } from '../state.js';
 import { applyCandidate } from '../feed/lookup.js';
 import { syncQuickButton } from './quick.js';
 import { COLUMNS, FIXED_COLS, FLEX_COLS, FLEX_MIN_PX } from '../config.js';
 import { cell, fmt, isSoloSku, utmSuffix } from '../utils.js';
 import { FILTERS, renderSummary } from './filters.js';
-import { focusRow, refreshHits } from './preview.js';
+import { focusRow, refreshHits, removeBoxes } from './preview.js';
 import { makeEditable } from './editable.js';
-import { withCopy, withOpenLink, withPaste } from './buttons.js';
+import { withCopy, withOpenLink, withPaste, withPick } from './buttons.js';
+import { startPick } from './draw.js';
+import { setStatus } from './toast.js';
 import { syncManualButton, resetManualCheck } from '../feed/manual.js';
 import { imgButtonCell, imageSubRow, syncImagesCart } from './images.js';
 
@@ -235,6 +238,7 @@ function buildRow(r, i) {
     del.setAttribute('aria-label', 'Eliminar fila manual');
     del.innerHTML = TRASH_SVG;
     del.addEventListener('click', () => {
+      removeBoxes(r);   // su rectángulo dibujado, si tiene
       state.rows.splice(state.rows.indexOf(r), 1);
       renderTable();
     });
@@ -292,13 +296,24 @@ function buildRow(r, i) {
   makeEditable(titleTd, setTitle);
   withCopy(titleTd, () => (r.titleFound ? r.title : ''));
   withPaste(titleTd, setTitle);
+  withPick(titleTd, () => startPick(r, text => {
+    setTitle(text);
+    setStatus(`Título leído del PDF: ${text.length > 60 ? text.slice(0, 60) + '…' : text}`);
+  }));
 
   // Página (editable solo en manuales)
   const pageTd = cell(r.pages.join(', '));
   if (r.manual) {
     makeEditable(pageTd, v => {
       const n = parseInt(v, 10);
-      if (Number.isFinite(n) && n >= 1) r.pages = [n];
+      if (Number.isFinite(n) && n >= 1 && n !== r.pages[0]) {
+        r.pages = [n];
+        // El rectángulo dibujado era de la otra página: deja de valer.
+        if (r.locs?.length) {
+          r.locs = [];
+          removeBoxes(r);
+        }
+      }
       renderTable();
     });
   }
@@ -448,6 +463,7 @@ export function renderTable() {
   syncQuickButton();
   openExportBtn.disabled = state.rows.length === 0;
   syncSectionsButton();
+  syncToolTabs();
 
   // Una fila manual recién creada abre su celda SKU para escribir.
   if (state.pendingCell) {

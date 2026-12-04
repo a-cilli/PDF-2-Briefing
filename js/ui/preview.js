@@ -9,14 +9,53 @@ export function locateRow(r) {
   window.dispatchEvent(new CustomEvent("briefing:locate", { detail: r }));
 }
 
-// Una div por página (miniatura + recuadros). Los recuadros usan porcentajes, así que siguen alineados.
+// Página → su div en la vista previa y su tamaño en puntos del PDF.
+// Se guardan para poder añadir recuadros después (rectángulos dibujados, ver draw.js).
+const pageEls = {};
+const dims = {};
+const texts = {};   // página → fragmentos de texto del PDF (x, y = línea base, width, height)
+
+export const pageSize = (page) => dims[page];
+export const pageEl = (page) => pageEls[page];
+export const pageItems = (page) => texts[page] || [];
+
+// Dibuja el recuadro de una ubicación. loc.y es el borde inferior, como en los códigos del PDF.
+// Los recuadros usan porcentajes, así que siguen alineados al cambiar el ancho.
+export function addBox(r, loc) {
+  const pageDiv = pageEls[loc.page];
+  const d = dims[loc.page];
+  if (!pageDiv || !d) return;
+
+  const el = document.createElement("div");
+  el.className = "hit" + (r.manual ? " drawn" : "");
+  el.title = `${r.sku} · clic para ver en la tabla`;
+  el.style.left = (loc.x / d.w) * 100 + "%";
+  el.style.top = (Math.max(0, loc.y - loc.h) / d.h) * 100 + "%";
+  el.style.width = (loc.w / d.w) * 100 + "%";
+  el.style.height = (loc.h / d.h) * 100 + "%";
+  el.addEventListener("click", () => locateRow(r));
+  pageDiv.appendChild(el);
+  (r.boxes ||= []).push(el);
+}
+
+// Quita de la vista previa los recuadros de una fila.
+export function removeBoxes(r) {
+  for (const el of r.boxes || []) el.remove();
+  r.boxes = [];
+}
+
+// Una div por página (miniatura + recuadros).
+// La barra de dibujo (draw.js) vive dentro de la vista previa y se conserva.
 export function renderSidebar(doc, list) {
-  sidebar.replaceChildren();
-  const pageEls = {};
-  const dims = {};
+  const keep = sidebar.querySelector(".draw-bar");
+  sidebar.replaceChildren(...(keep ? [keep] : []));
+  for (const k of Object.keys(pageEls)) delete pageEls[k];
+  for (const k of Object.keys(dims)) delete dims[k];
+  for (const k of Object.keys(texts)) delete texts[k];
 
   for (const pg of doc.pages) {
     dims[pg.page] = { w: pg.width, h: pg.height };
+    texts[pg.page] = pg.items;
 
     const box = document.createElement("div");
     box.className = "thumb";
@@ -28,6 +67,7 @@ export function renderSidebar(doc, list) {
     const img = document.createElement("img");
     img.src = pg.thumb;
     img.alt = `Página ${pg.page}`;
+    img.draggable = false;   // si no, al dibujar un rectángulo el navegador arrastra la imagen
     pageDiv.appendChild(img);
 
     const label = document.createElement("span");
@@ -40,22 +80,7 @@ export function renderSidebar(doc, list) {
 
   for (const r of list) {
     r.boxes = [];
-    for (const loc of r.locs || []) {
-      const pageDiv = pageEls[loc.page];
-      const d = dims[loc.page];
-      if (!pageDiv || !d) continue;
-
-      const el = document.createElement("div");
-      el.className = "hit";
-      el.title = `${r.sku} · clic para ver en la tabla`;
-      el.style.left = (loc.x / d.w) * 100 + "%";
-      el.style.top = (Math.max(0, loc.y - loc.h) / d.h) * 100 + "%";
-      el.style.width = (loc.w / d.w) * 100 + "%";
-      el.style.height = (loc.h / d.h) * 100 + "%";
-      el.addEventListener("click", () => locateRow(r));
-      pageDiv.appendChild(el);
-      r.boxes.push(el);
-    }
+    for (const loc of r.locs || []) addBox(r, loc);
   }
   refreshHits(list);
 }
@@ -73,7 +98,8 @@ function hitState(r) {
 export function refreshHits(rows) {
   const feedReady = rows.some((r) => r.feedId || r.candidates);
   rows.forEach((r, i) => {
-    const st = feedReady ? hitState(r) : r.titleFound ? "ok" : "notitle";
+    // Los rectángulos dibujados (filas manuales) siempre van en morado.
+    const st = r.manual ? "manual" : feedReady ? hitState(r) : r.titleFound ? "ok" : "notitle";
     for (const el of r.boxes || []) {
       el.dataset.state = st;
       el.dataset.n = String(i + 1);
@@ -114,6 +140,11 @@ const setSidebarWidth = (w) =>
 // El estado vive en memoria (clase en .content); no se guarda en el navegador.
 // Se muestra/oculta con style.display (no solo CSS) para que nunca convivan la columna y la vista previa.
 const rail = document.getElementById("sidebarRail");
+
+// Abre la vista previa si está colapsada (por ejemplo, para dibujar en ella desde la tabla).
+export function openSidebar() {
+  if (sidebar.parentElement.classList.contains("sidebar-collapsed")) setCollapsed(false);
+}
 
 function setCollapsed(on) {
   sidebar.parentElement.classList.toggle("sidebar-collapsed", on);

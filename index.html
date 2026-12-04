@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Briefing File</title>
-    <link rel="stylesheet" href="styles.css?v=6" />
+    <link rel="stylesheet" href="styles.css?v=8" />
   </head>
   <body>
     <!-- Vista 1: subir PDF -->
@@ -97,46 +97,46 @@
       </header>
 
       <!-- Segunda fila (plegable) -->
+      <!-- Barra de herramientas: una línea con 3 pestañas (izquierda) y las acciones (derecha).
+           Cada pestaña abre o cierra su panel debajo; pueden estar abiertas varias a la vez. -->
       <section id="toolsRow" class="tools-row" hidden>
-        <div class="tools-main">
-          <div class="tools-line">
-            <span class="tools-label">Filas</span>
-            <div class="img-cart chips" id="summary"></div>
+        <div class="tools-bar">
+          <div class="tool-tabs" role="group" aria-label="Paneles de herramientas">
+            <button type="button" class="tool-tab" data-panel="panelRows" aria-expanded="false" aria-controls="panelRows">Filtrar filas</button>
+            <button type="button" class="tool-tab" data-panel="panelCols" aria-expanded="false" aria-controls="panelCols">Filtrar columnas</button>
+            <button type="button" class="tool-tab" data-panel="panelImgs" aria-expanded="false" aria-controls="panelImgs">Imágenes</button>
           </div>
 
-          <div class="tools-line">
-            <span class="tools-label">Columnas en tabla</span>
-            <div class="img-cart col-toggles" id="viewChecks"></div>
-            <button id="showAllCols" class="link-btn" type="button">Mostrar todas</button>
-          </div>
-
-          <div class="tools-line tools-images">
-            <span class="tools-label">Imágenes</span>
-            <div class="img-cart">
-              <span id="imgCount" class="img-count">0 de 0 imágenes</span>
-              <button id="imgAll" class="btn sm" type="button" disabled>Activar todas</button>
-              <button id="imgNone" class="btn sm" type="button" disabled>Desactivar todas</button>
-              <button id="imgFirst" class="btn sm" type="button" disabled>Solo la 1ª</button>
-              <button id="imgSecond" class="btn sm" type="button" disabled>Solo la 2ª</button>
-              <button id="imgZip" class="btn sm primary" type="button" disabled>Capturar y descargar ZIP</button>
-            </div>
-            <button id="photoMode" class="btn sm" type="button" disabled>Modo selección de fotos</button>
-          </div>
-        </div>
-
-        <div class="tools-actions">
-          <label class="utm-field">
-            <span>UTM</span>
-            <input id="utmInput" type="text" placeholder="utm_source=…" autocomplete="off" spellcheck="false" />
-          </label>
-          <div class="tools-actions-top">
+          <div class="tools-actions">
+            <label class="utm-field">
+              <span>UTM</span>
+              <input id="utmInput" type="text" placeholder="utm_source=…" autocomplete="off" spellcheck="false" />
+            </label>
             <button id="checkManual" class="btn manual-btn" disabled>Buscar manuales en feed</button>
             <button id="quickSel" class="btn multi-btn" type="button" disabled>Selección de multimatch</button>
-          </div>
-          <div class="tools-actions-top">
             <button id="openSections" class="btn" type="button" disabled>Crear secciones</button>
             <button id="openExport" class="btn primary" disabled>Exportar Excel</button>
           </div>
+        </div>
+
+        <div id="panelRows" class="tool-panel" hidden>
+          <div class="chips" id="summary"></div>
+        </div>
+
+        <div id="panelCols" class="tool-panel" hidden>
+          <div class="col-toggles" id="viewChecks"></div>
+          <button id="showAllCols" class="link-btn" type="button">Mostrar todas</button>
+        </div>
+
+        <div id="panelImgs" class="tool-panel" hidden>
+          <span id="imgCount" class="img-count">0 de 0 imágenes</span>
+          <button id="imgAll" class="btn sm" type="button" disabled>Activar todas</button>
+          <button id="imgNone" class="btn sm" type="button" disabled>Desactivar todas</button>
+          <button id="imgFirst" class="btn sm" type="button" disabled>Solo la 1ª</button>
+          <button id="imgSecond" class="btn sm" type="button" disabled>Solo la 2ª</button>
+          <button id="imgZip" class="btn sm primary" type="button" disabled>Capturar y descargar ZIP</button>
+          <span class="tool-sep" aria-hidden="true"></span>
+          <button id="photoMode" class="btn sm" type="button" disabled>Modo selección de fotos</button>
         </div>
       </section>
 
