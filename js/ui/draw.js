@@ -118,16 +118,28 @@ const PICK_HINT = 'Dibuja un rectángulo sobre el texto en la vista previa · Es
 // Al soltar, llama a onText con el texto encontrado (solo una vez).
 export function startPick(r, onText) {
   if (isDrawing()) setDrawing(false);
+  endPick();
   openSidebar();
-  pick = { onText };
+  pick = { onText, row: r };
   sidebar.classList.add('picking');
+  // Resalta (con un pulso lento) el recuadro numerado y la fila de la tabla
+  // hasta que se dibuje el rectángulo o se cancele, para ver a qué fila va el texto.
+  setPickTarget(r, true);
 
   const target = r.boxes?.[0] || pageEl(r.pages?.[0])?.parentElement;
   target?.scrollIntoView({ behavior: 'smooth', block: 'center' });
   setStatus(PICK_HINT, 15000);
 }
 
+export const isPickRow = r => pick?.row === r;
+
+function setPickTarget(r, on) {
+  for (const el of r.boxes || []) el.classList.toggle('pick-target', on);
+  r.rowEl?.classList.toggle('pick-target', on);
+}
+
 function endPick() {
+  if (pick) setPickTarget(pick.row, false);
   pick = null;
   sidebar.classList.remove('picking');
 }

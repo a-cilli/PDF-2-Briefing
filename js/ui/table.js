@@ -10,7 +10,7 @@ import { FILTERS, renderSummary } from './filters.js';
 import { focusRow, refreshHits, removeBoxes } from './preview.js';
 import { makeEditable } from './editable.js';
 import { withCopy, withOpenLink, withPaste, withPick } from './buttons.js';
-import { startPick } from './draw.js';
+import { startPick, isPickRow } from './draw.js';
 import { setStatus } from './toast.js';
 import { syncManualButton, resetManualCheck } from '../feed/manual.js';
 import { imgButtonCell, imageSubRow, syncImagesCart } from './images.js';
@@ -227,6 +227,7 @@ function buildRow(r, i) {
   const tr = document.createElement('tr');
   r.rowEl = tr;   // referencia a la fila en pantalla, para ir a ella desde la vista previa
   tr.className = rowClass(r);
+  if (isPickRow(r)) tr.classList.add('pick-target');
 
   // Activo (automáticas) o papelera (manuales)
   const actTd = document.createElement('td');
