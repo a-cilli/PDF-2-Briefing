@@ -9,13 +9,39 @@ import { finalUrl } from '../utils.js';
 import { sectionForPage } from '../ui/sections.js';
 import { allOptions } from './options.js';
 
-const UNUSED_OUTPUT_NAME = 'Productos sin usar.xlsx';
 const LINK_WIDTH = 60;
 const EXTRA_WIDTH = 22;
+const OBS_COLUMN = 'observaciones';
+const OBS_WIDTH = 105; // cabe la explicación más larga en una línea
 // Columnas de tipo: celdas vacías con desplegable (opciones en options.js).
 const EXTRA_COLUMNS = ['splash_type', 'cta_type', 'packshot_type'];
 const LISTS_SHEET = 'listas';
 const INLINE_LIMIT = 255; // Excel no admite listas en línea más largas.
+
+// Fallo de cada fila: dos tonos de su color (claro en las filas blancas, oscuro en las grises,
+// siguiendo el rayado alterno) y explicación para "observaciones".
+const FAILS = {
+  disabled:      { light: 'FFE8E8E8', dark: 'FFD0D0D0', text: 'Desactivado: la fila se desactivó durante la revisión.' },
+  manualPending: { light: 'FFDCE9F6', dark: 'FFBDD7EE', text: 'Manual pendiente de revisar: la fila manual todavía no se ha buscado en el feed.' },
+  manualMissing: { light: 'FFF1DFFC', dark: 'FFE0C2F7', text: 'Manual sin match: el código de la fila manual no está en el feed.' },
+  feedDown:      { light: 'FFFCE1CF', dark: 'FFF6C4A4', text: 'Feed no disponible: no se pudo consultar el feed para esta fila.' },
+  noCode:        { light: 'FFFFE8F3', dark: 'FFFFCFE5', text: 'Sin código: no se encontró un código de producto en el PDF.' },
+  multiPending:  { light: 'FFFFF2C4', dark: 'FFFFE38A', text: 'Varios matches sin elegir: el código coincide con varios productos del feed y no se eligió ninguno.' },
+  notInFeed:     { light: 'FFFFE0E4', dark: 'FFFFC4CC', text: 'No está en el feed: el código del PDF no coincide con ningún producto del feed.' }
+};
+
+// Clave de FAILS para la fila, o null si está activa y con ID en el feed (match).
+// Mismo orden de comprobación que la columna "ID en feed" de la tabla.
+function failKey(r) {
+  if (!r.activo) return 'disabled';
+  if (r.feedId) return null;
+  if (r.manual && r.feedCheck === undefined) return 'manualPending';
+  if (r.feedError) return 'feedDown';
+  if (!r.sku || r.sku === 'XXXXXX') return 'noCode';
+  if (r.candidates && !r.picked) return 'multiPending';
+  if (r.manual) return 'manualMissing';
+  return 'notInFeed';
+}
 
 // Fórmula del desplegable de cada columna. Si la lista cabe se escribe en línea;
 // si no (o tiene comas o comillas) va a una hoja oculta y se referencia el rango.
@@ -44,45 +70,40 @@ function buildValidations(wb) {
 const BORDER_THIN = { style: 'thin', color: { argb: 'FF000000' } };
 const CELL_BORDER = { left: BORDER_THIN, right: BORDER_THIN };
 
-// Plantilla, luego "link" si su casilla está activa, y al final las columnas de tipo (siempre vacías).
-function exportColumns() {
+// Plantilla, luego "link" si su casilla está activa, las columnas de tipo (siempre vacías)
+// y, si se incluyen los fallidos, "observaciones" al final.
+function exportColumns(withFailed) {
   const base = exLink.checked ? [...TEMPLATE_COLUMNS, 'link'] : [...TEMPLATE_COLUMNS];
-  return [...base, ...EXTRA_COLUMNS];
+  const cols = [...base, ...EXTRA_COLUMNS];
+  if (withFailed) cols.push(OBS_COLUMN);
+  return cols;
 }
 
-// Ancho por columna: plantilla, link y columnas extra.
+// Ancho por columna: plantilla, link, columnas extra y observaciones.
 function columnWidths(columns) {
   return columns.map((key, i) => {
     if (i < TEMPLATE_COLUMNS.length) return EXCEL_WIDTHS[i];
     if (key === 'link') return LINK_WIDTH;
+    if (key === OBS_COLUMN) return OBS_WIDTH;
     return EXTRA_WIDTH;
   });
 }
 
-// Solo filas activas. product_id siempre; header y section según sus casillas;
-// link (URL del feed más el UTM) si la casilla Link está activa.
-// Las columnas type-of-* se crean vacías.
-function buildExcelRows(columns) {
-  const active = state.rows.filter(r => r.activo);
-  const missing = [];
-
-  const data = active.map(r => {
-    const productId = String(r.feedId || r.sku || '').trim();
-    if (!productId) missing.push(state.rows.indexOf(r) + 1);
-
-    const out = {};
-    for (const col of columns) out[col] = '';
-    out.product_id = productId;
-    if (exTitle.checked) out.header = r.titleFound ? r.title : '';
-    if (exChapter.checked) {
-      const page = Number(r.pages?.[0]) || 1;
-      out.section = sectionForPage(page) || page;
-    }
-    if (exLink.checked) out.link = finalUrl(r.url, state.utm);
-    return out;
-  });
-
-  return { data, missing };
+// Una fila del Excel. product_id = ID del feed (o el código del PDF si no hay);
+// header y section según sus casillas; link (URL del feed más el UTM) si la casilla
+// Link está activa. Las columnas type-of-* se crean vacías.
+function rowData(r, columns) {
+  const out = {};
+  for (const col of columns) out[col] = '';
+  const sku = r.sku && r.sku !== 'XXXXXX' ? r.sku : '';
+  out.product_id = String(r.feedId || sku).trim();
+  if (exTitle.checked) out.header = r.titleFound ? r.title : '';
+  if (exChapter.checked) {
+    const page = Number(r.pages?.[0]) || 1;
+    out.section = sectionForPage(page) || page;
+  }
+  if (exLink.checked) out.link = finalUrl(r.url, state.utm);
+  return out;
 }
 
 function solidFill(argb) {
@@ -100,8 +121,10 @@ function styleHeader(ws) {
   });
 }
 
-function styleRow(row, i) {
-  const fill = solidFill(i % 2 === 0 ? STRIPE_FILL : WHITE_FILL);
+// Rayado alterno para todas las filas: gris/blanco con match, tono oscuro/claro del color del motivo si falló.
+function styleRow(row, i, fail) {
+  const even = i % 2 === 0;
+  const fill = solidFill(fail ? (even ? fail.dark : fail.light) : (even ? STRIPE_FILL : WHITE_FILL));
   row.eachCell({ includeEmpty: true }, c => {
     c.fill = fill;
     c.font = { name: 'Arial', size: 10 };
@@ -123,75 +146,50 @@ async function saveWorkbook(wb, name) {
   URL.revokeObjectURL(url);
 }
 
-// Productos sin usar: desactivados, o activos sin ID en el feed.
-const UNUSED_COLUMNS = [
-  { header: 'ID en PDF', key: 'pdfId', width: 16 },
-  { header: 'ID en feed', key: 'feedId', width: 16 },
-  { header: 'Título en PDF', key: 'pdfTitle', width: 45 },
-  { header: 'Título en feed', key: 'feedTitle', width: 45 },
-  { header: 'Página', key: 'page', width: 10 },
-  { header: 'Motivo', key: 'reason', width: 16 }
-];
-
-// Motivo por el que la fila no está lista; null si está activa y con ID en el feed.
-// Mismo orden de comprobación que la columna "ID en feed" de la tabla.
-function unusedReason(r) {
-  if (!r.activo) return 'desactivado';
-  if (r.feedId) return null;
-  if (r.manual && r.feedCheck === undefined) return 'pendiente de revisar';
-  if (r.feedError) return 'feed no disponible';
-  if (!r.sku || r.sku === 'XXXXXX') return 'sin código';
-  if (r.candidates && !r.picked) return 'varios matches sin elegir';
-  return 'sin match';
-}
-
-function buildUnusedRows() {
-  const out = [];
-  for (const r of state.rows) {
-    const reason = unusedReason(r);
-    if (!reason) continue;
-    out.push({
-      pdfId: r.sku && r.sku !== 'XXXXXX' ? r.sku : '',
-      feedId: r.feedId || '',
-      pdfTitle: r.titleFound ? r.title : '',
-      feedTitle: r.feedTitle || '',
-      page: (r.pages || []).join(', '),
-      reason
-    });
-  }
-  return out;
-}
-
-async function downloadUnusedExcel() {
-  const rows = buildUnusedRows();
-  const wb = new ExcelJS.Workbook();
-  const ws = wb.addWorksheet('Sin usar', {
-    views: [{ state: 'frozen', ySplit: 1, zoomScale: 70 }]
-  });
-  ws.columns = UNUSED_COLUMNS;
-  styleHeader(ws);
-  rows.forEach((d, i) => styleRow(ws.addRow(d), i));
-  await saveWorkbook(wb, UNUSED_OUTPUT_NAME);
-  return rows.length;
-}
-
-// Descarga los archivos elegidos con las pills del modal.
+// Un solo Excel. Las pills eligen qué filas entran: con match (activas y con ID
+// en el feed) y/o fallidas (resaltadas con el color de su motivo y explicadas en
+// "observaciones"). Las filas mantienen el orden de la tabla.
 async function downloadExcel() {
-  const parts = [];
+  const withMatched = exBriefing.checked;
+  const withFailed = exUnused.checked;
   try {
-    if (exBriefing.checked) {
-      const msg = await downloadBriefing();
-      if (!msg.ok) {
-        setStatus(msg.text);
-        return;
-      }
-      parts.push(msg.text);
+    const picked = [];
+    for (const r of state.rows) {
+      const key = failKey(r);
+      if (key ? withFailed : withMatched) picked.push({ r, fail: key ? FAILS[key] : null });
     }
-    if (exUnused.checked) {
-      const unused = await downloadUnusedExcel();
-      parts.push(`Productos sin usar: ${unused} fila(s).`);
+    if (!picked.length) {
+      setStatus('No hay filas para exportar con las opciones elegidas.');
+      return;
     }
-    setStatus(parts.join(' '));
+
+    const columns = exportColumns(withFailed);
+    const wb = new ExcelJS.Workbook();
+    const ws = wb.addWorksheet(SHEET_NAME, {
+      views: [{ state: 'frozen', xSplit: 2, ySplit: 1, zoomScale: 70 }]
+    });
+    const widths = columnWidths(columns);
+    ws.columns = columns.map((key, i) => ({ header: key, key, width: widths[i] }));
+    styleHeader(ws);
+
+    const validations = buildValidations(wb);
+    let failed = 0;
+    let i = 0;
+    for (const { r, fail } of picked) {
+      const data = rowData(r, columns);
+      if (fail) data[OBS_COLUMN] = fail.text;
+      const row = ws.addRow(data);
+      styleRow(row, i++, fail);
+      if (fail) failed++;
+      for (const col of EXTRA_COLUMNS) row.getCell(col).dataValidation = validations[col];
+    }
+
+    await saveWorkbook(wb, OUTPUT_NAME);
+    const parts = [`Excel exportado: ${picked.length} filas`];
+    if (withMatched) parts.push(`${picked.length - failed} con match`);
+    if (withFailed) parts.push(`${failed} fallidas`);
+    if (exLink.checked) parts.push('con columna link');
+    setStatus(parts.join(' · ') + '.');
   } catch (err) {
     setStatus('Error al exportar: ' + err.message);
     console.error(err);
@@ -203,44 +201,32 @@ function syncDownloadBtn() {
   dlExcelBtn.disabled = !exBriefing.checked && !exUnused.checked;
 }
 
-// Genera el Briefing File con el estilo de la plantilla y lo descarga.
-async function downloadBriefing() {
-  const columns = exportColumns();
-  const { data, missing } = buildExcelRows(columns);
+// Las pills se recuerdan en este navegador (localStorage).
+const PILLS_KEY = 'exportPills';
 
-  if (missing.length) {
-    return { ok: false, text: `No se exportó: ${missing.length} fila(s) activa(s) sin ID ni SKU (filas ${missing.join(', ')}).` };
-  }
-  if (!data.length) {
-    return { ok: false, text: 'No hay filas activas para exportar.' };
-  }
-
-  const wb = new ExcelJS.Workbook();
-  const ws = wb.addWorksheet(SHEET_NAME, {
-    views: [{ state: 'frozen', xSplit: 2, ySplit: 1, zoomScale: 70 }]
-  });
-
-  const widths = columnWidths(columns);
-  ws.columns = columns.map((key, i) => ({ header: key, key, width: widths[i] }));
-
-  styleHeader(ws);
-
-  const validations = buildValidations(wb);
-  data.forEach((rowData, i) => {
-    const row = ws.addRow(rowData);
-    styleRow(row, i);
-    for (const col of EXTRA_COLUMNS) {
-      row.getCell(col).dataValidation = validations[col];
+function loadPills() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(PILLS_KEY));
+    if (saved && typeof saved === 'object') {
+      if (typeof saved.matched === 'boolean') exBriefing.checked = saved.matched;
+      if (typeof saved.failed === 'boolean') exUnused.checked = saved.failed;
     }
-  });
+  } catch { /* valor corrupto: se quedan los valores por defecto */ }
+}
 
-  await saveWorkbook(wb, OUTPUT_NAME);
-  return { ok: true, text: `Excel exportado: ${data.length} filas${exLink.checked ? ' · con columna link' : ''}.` };
+function savePills() {
+  localStorage.setItem(PILLS_KEY, JSON.stringify({ matched: exBriefing.checked, failed: exUnused.checked }));
+}
+
+function onPillChange() {
+  savePills();
+  syncDownloadBtn();
 }
 
 export function initExport() {
   dlExcelBtn.addEventListener('click', downloadExcel);
-  exBriefing.addEventListener('change', syncDownloadBtn);
-  exUnused.addEventListener('change', syncDownloadBtn);
+  loadPills();
+  exBriefing.addEventListener('change', onPillChange);
+  exUnused.addEventListener('change', onPillChange);
   syncDownloadBtn();
 }

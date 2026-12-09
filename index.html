@@ -10,7 +10,7 @@
     <!-- Vista 1: subir PDF -->
     <main id="uploadView" class="upload-view">
       <div class="upload-tools">
-        <a class="btn ghost sm feed-check-link" href="http://127.0.0.1:8000/feed-check" target="_blank" rel="noopener">Revisar ID</a>
+        <a class="btn ghost sm feed-check-link" href="http://127.0.0.1:8000/feed-check" target="_blank" rel="noopener" title="Busca productos del feed por ID o por título">Revisar producto en feed</a>
         <button class="btn ghost help-btn" type="button" data-help>?</button>
       </div>
       <div class="brand">
@@ -85,7 +85,7 @@
             <span class="txt">Comprobando…</span>
           </a>
           <button id="exportJson" class="btn ghost sm" type="button" title="Guarda todos tus cambios para continuar el proyecto después">Exportar JSON</button>
-          <a class="btn ghost sm feed-check-link" href="http://127.0.0.1:8000/feed-check" target="_blank" rel="noopener">Revisar ID</a>
+          <a class="btn ghost sm feed-check-link" href="http://127.0.0.1:8000/feed-check" target="_blank" rel="noopener" title="Busca productos del feed por ID o por título">Revisar producto en feed</a>
           <button class="btn ghost help-btn" type="button" data-help>?</button>
           <button id="toggleTools" class="btn ghost tools-toggle" type="button" aria-expanded="false" aria-controls="toolsRow">
             <span>Herramientas</span>
@@ -228,11 +228,11 @@
           <div class="col-toggles foot-toggles">
             <label class="col-toggle">
               <input type="checkbox" id="exBriefing" checked />
-              <span>Descargar Briefing File</span>
+              <span>Productos con match</span>
             </label>
-            <label class="col-toggle" title="Desactivados y sin ID en feed">
+            <label class="col-toggle" title="Desactivados y sin ID en feed: resaltados por color, con columna observaciones">
               <input type="checkbox" id="exUnused" />
-              <span>Descargar productos sin usar</span>
+              <span>Productos fallidos</span>
             </label>
           </div>
           <button type="button" id="dlExcel" class="btn primary">Descargar Excel</button>

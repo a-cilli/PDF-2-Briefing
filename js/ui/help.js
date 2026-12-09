@@ -291,7 +291,7 @@ const visExport = lang => `
         <span class="pill-add">+</span>
       </div>
     </div>
-    <div class="mk-modal-foot" style="gap:0.6rem;align-items:center"><div class="col-toggles" style="margin-right:auto"><label class="col-toggle"><input type="checkbox" checked tabindex="-1" /><span>Descargar Briefing File</span></label><label class="col-toggle"><input type="checkbox" tabindex="-1" /><span>Descargar productos sin usar</span></label></div><span class="btn primary" tabindex="-1">Descargar Excel</span></div>
+    <div class="mk-modal-foot" style="gap:0.6rem;align-items:center"><div class="col-toggles" style="margin-right:auto"><label class="col-toggle"><input type="checkbox" checked tabindex="-1" /><span>Productos con match</span></label><label class="col-toggle"><input type="checkbox" tabindex="-1" /><span>Productos fallidos</span></label></div><span class="btn primary" tabindex="-1">Descargar Excel</span></div>
   </div>
   <div class="mk-caption">${T(lang, 'Rojo was added by hand: hover it to edit or delete it', 'Rojo se agregó a mano: pasa el mouse para editarla o borrarla')}</div>`;
 
@@ -341,16 +341,14 @@ const visSections = lang => `
 const visFeedCheck = lang => `
   <div class="mock">
     <div class="mk-bar">
-      <span class="mk-field">7090212</span>
-      <span class="mk-muted">${T(lang, 'Any part of an ID', 'Cualquier parte de un ID')}</span>
+      <span class="mk-field">sofá naomi</span>
+      <span class="mk-muted">${T(lang, 'Part of an ID or words of the title', 'Parte de un ID o palabras del título')}</span>
     </div>
-    <div class="mk-grid" style="grid-template-columns:1.2fr 1fr 2fr">
+    <div class="mk-grid" style="grid-template-columns:1.2fr 2fr">
       <div class="mk-gh">g:id</div>
-      <div class="mk-gh">SKU</div>
       <div class="mk-gh">Título</div>
-      <div class="mk-gc"><span>pr-<mark class="qs-hl">7090212</mark></span></div>
-      <div class="mk-gc">709021</div>
-      <div class="mk-gc">Sofá Naomi</div>
+      <div class="mk-gc"><span>pr-7090212</span></div>
+      <div class="mk-gc"><span><mark class="qs-hl">Sofá</mark> <mark class="qs-hl">Naomi</mark></span></div>
     </div>
   </div>`;
 
@@ -662,20 +660,20 @@ const PAGES = [
     visual: visSections
   },
   {
-    // 13: página de revisión de ID
-    title: { en: 'Revisar ID (feed check)', es: 'Revisar ID (página de revisión)' },
+    // 13: página Revisar producto en feed
+    title: { en: 'Revisar producto en feed (feed search)', es: 'Revisar producto en feed' },
     body: {
       en: `
-        <p>Click <strong>Revisar ID</strong> on the start screen or in the top bar. It opens a search page on the feed server.</p>
+        <p>Click <strong>Revisar producto en feed</strong> (Check product in feed) on the start screen or in the top bar. It opens a search page on the feed server.</p>
         <ul>
-          <li>Type any part of an ID, for example <code>7090212</code>. Every feed ID that contains it appears, with the matching part highlighted.</li>
+          <li>Type any part of an ID, for example <code>7090212</code>, or words from the product title, for example <code>sofá naomi</code>. Products whose ID contains the text appear first, then products whose title contains all the words, in any order. Case and accents are ignored, and the matching parts are highlighted.</li>
           <li>The status pill at the top right shows whether the feed server is ready.</li>
           <li><strong>← Volver a Briefing File</strong> returns to the application.</li>
         </ul>`,
       es: `
-        <p>Haz clic en <strong>Revisar ID</strong> en la pantalla de inicio o en la barra superior. Se abre una página de búsqueda en el servidor del feed.</p>
+        <p>Haz clic en <strong>Revisar producto en feed</strong> en la pantalla de inicio o en la barra superior. Se abre una página de búsqueda en el servidor del feed.</p>
         <ul>
-          <li>Escribe cualquier parte de un ID, por ejemplo <code>7090212</code>. Aparecen todos los IDs del feed que lo contienen, con la parte coincidente resaltada.</li>
+          <li>Escribe cualquier parte de un ID, por ejemplo <code>7090212</code>, o palabras del título del producto, por ejemplo <code>sofá naomi</code>. Primero aparecen los productos cuyo ID contiene el texto y luego los productos cuyo título contiene todas las palabras, en cualquier orden. No importan las mayúsculas ni los acentos, y las partes coincidentes se resaltan.</li>
           <li>La pastilla de estado arriba a la derecha indica si el servidor del feed está listo.</li>
           <li><strong>← Volver a Briefing File</strong> regresa a la aplicación.</li>
         </ul>`
@@ -689,8 +687,12 @@ const PAGES = [
       en: `
         <p>Click <strong>Exportar Excel</strong> (Export Excel). In the window that opens, choose which columns to include: SKU is always included, plus Title, Chapter, and Link. Then click <strong>Descargar Excel</strong> (Download Excel).</p>
         <p>Chapter (<code>section</code>) uses the Horizon section you wrote for the product's page in <strong>Crear secciones</strong> (page 12). Pages without a section export the page number.</p>
-        <p>Only active rows are exported. Multimatch rows you never chose are exported with the PDF code as <code>product_id</code>, so you can find and fix them.</p>
-        <p>The two pills next to the button choose which files to download. <strong>Descargar Briefing File</strong> is on by default. Turn on <strong>Descargar productos sin usar</strong> (Download unused products) to also download <strong>Productos sin usar.xlsx</strong>, or turn off the first pill to download only that file. With both off, the button is disabled. <strong>Productos sin usar.xlsx</strong> lists every row that is deactivated or has no feed ID, with its PDF and feed ID, PDF and feed title, page, and a <strong>Motivo</strong> (reason): <code>desactivado</code>, <code>varios matches sin elegir</code>, <code>sin match</code>, <code>sin código</code>, <code>pendiente de revisar</code>, or <code>feed no disponible</code>. Your browser may ask once to allow multiple downloads.</p>
+        <p>Everything downloads as a single file, <strong>Briefing File.xlsx</strong>. The two pills next to the button choose which rows go in it, in table order:</p>
+        <ul>
+          <li><strong>Productos con match</strong> (Matched products), on by default: active rows with a feed ID, with the usual white and gray striping.</li>
+          <li><strong>Productos fallidos</strong> (Failed products): every row that is deactivated or has no feed ID. Each one is highlighted in a color for its reason, and a last column, <code>observaciones</code>, explains it. <code>product_id</code> uses the PDF code when there is one.</li>
+        </ul>
+        <p>Colors of failed rows: red = not in the feed, yellow = multimatch not chosen, purple = manual row with no match, blue = manual row not checked yet, orange = feed not available, pink = no code in the PDF, gray = deactivated. Each color comes in a lighter and a darker tone that follow the white and gray striping, so rows next to each other are easy to tell apart. With both pills off, the button is disabled. Your pill choice is saved in this browser and kept after reloading the page.</p>
         <p>Click <strong>Opciones avanzadas</strong> (Advanced options) under the columns to open <strong>Ajustes adicionales</strong> (Additional settings). It lists the options of <code>cta_type</code>, <code>packshot_type</code>, and <code>splash_type</code> as pills:</p>
         <ul>
           <li>Click <strong>+</strong> at the end of a group, type the new option, and click <strong>Añadir</strong> (Add).</li>
@@ -700,8 +702,12 @@ const PAGES = [
       es: `
         <p>Haz clic en <strong>Exportar Excel</strong>. En la ventana que se abre, elige qué columnas incluir: SKU siempre va incluido, además de Título, Capítulo y Link. Luego haz clic en <strong>Descargar Excel</strong>.</p>
         <p>Capítulo (<code>section</code>) usa la sección de Horizon que escribiste para la página del producto en <strong>Crear secciones</strong> (página 12). Las páginas sin sección exportan el número de página.</p>
-        <p>Solo se exportan las filas activas. Las filas multimatch que nunca se eligieron se exportan con el código del PDF como <code>product_id</code>, para que las encuentres y corrijas.</p>
-        <p>Las dos pills al lado del botón eligen qué archivos se descargan. <strong>Descargar Briefing File</strong> está activa por defecto. Activa <strong>Descargar productos sin usar</strong> para descargar también <strong>Productos sin usar.xlsx</strong>, o desactiva la primera para descargar solo ese archivo. Con las dos desactivadas, el botón queda deshabilitado. <strong>Productos sin usar.xlsx</strong> lista cada fila desactivada o sin ID en el feed, con su ID en el PDF y en el feed, su título en el PDF y en el feed, la página y un <strong>Motivo</strong>: <code>desactivado</code>, <code>varios matches sin elegir</code>, <code>sin match</code>, <code>sin código</code>, <code>pendiente de revisar</code> o <code>feed no disponible</code>. El navegador puede pedir una vez permiso para descargar varios archivos.</p>
+        <p>Todo se descarga en un solo archivo, <strong>Briefing File.xlsx</strong>. Las dos pills al lado del botón eligen qué filas entran, en el orden de la tabla:</p>
+        <ul>
+          <li><strong>Productos con match</strong>, activa por defecto: filas activas con ID en el feed, con el rayado blanco y gris de siempre.</li>
+          <li><strong>Productos fallidos</strong>: cada fila desactivada o sin ID en el feed. Cada una se resalta con el color de su motivo y una última columna, <code>observaciones</code>, lo explica. <code>product_id</code> usa el código del PDF cuando lo hay.</li>
+        </ul>
+        <p>Colores de las filas fallidas: rojo = no está en el feed, amarillo = multimatch sin elegir, morado = fila manual sin match, azul = fila manual sin revisar, naranja = feed no disponible, rosa = sin código en el PDF, gris = desactivada. Cada color tiene un tono claro y uno más oscuro que siguen el rayado blanco y gris, así las filas contiguas se distinguen fácilmente. Con las dos pills desactivadas, el botón queda deshabilitado. Tu elección de pills se guarda en este navegador y se mantiene al recargar la página.</p>
         <p>Haz clic en <strong>Opciones avanzadas</strong>, debajo de las columnas, para abrir <strong>Ajustes adicionales</strong>. Ahí aparecen las opciones de <code>cta_type</code>, <code>packshot_type</code> y <code>splash_type</code> como pills:</p>
         <ul>
           <li>Haz clic en <strong>+</strong> al final de un grupo, escribe la nueva opción y haz clic en <strong>Añadir</strong>.</li>
@@ -716,11 +722,11 @@ const PAGES = [
     title: { en: 'Dropdowns in the Excel file', es: 'Desplegables en el Excel' },
     body: {
       en: `
-        <p>The Excel file always ends with three columns: <code>splash_type</code>, <code>cta_type</code>, and <code>packshot_type</code>. Their cells start empty.</p>
+        <p>The Excel file always has three columns at the end (before <code>observaciones</code>, if present): <code>splash_type</code>, <code>cta_type</code>, and <code>packshot_type</code>. Their cells start empty.</p>
         <p>Click one of those cells in Excel and use the arrow next to it to choose a value from the list. The list has the built-in options plus the ones you added in <strong>Ajustes adicionales</strong> (page 14).</p>
         <p>To leave a cell empty, don't choose anything, or select it and press <strong>Delete</strong>. Excel rejects values that aren't in the list.</p>`,
       es: `
-        <p>El archivo de Excel siempre termina con tres columnas: <code>splash_type</code>, <code>cta_type</code> y <code>packshot_type</code>. Sus celdas empiezan vacías.</p>
+        <p>El archivo de Excel siempre tiene tres columnas al final (antes de <code>observaciones</code>, si está): <code>splash_type</code>, <code>cta_type</code> y <code>packshot_type</code>. Sus celdas empiezan vacías.</p>
         <p>Haz clic en una de esas celdas en Excel y usa la flecha a su lado para elegir un valor de la lista. La lista tiene las opciones de fábrica más las que agregaste en <strong>Ajustes adicionales</strong> (página 14).</p>
         <p>Para dejar una celda vacía, no elijas nada, o selecciónala y pulsa <strong>Suprimir</strong>. Excel rechaza los valores que no están en la lista.</p>`
     },

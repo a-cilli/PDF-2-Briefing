@@ -92,8 +92,8 @@ The project looks like this:
 
 ```
 pdf-crawler/
-├── feed_server.py      ← feed server (port 8000): lookup, search, status, feed-check page
-├── feed-check.html     ← the "Revisar ID" search page
+├── feed_server.py      ← feed server (port 8000): lookup, search by ID or title, status, feed-check page
+├── feed-check.html     ← the "Revisar producto en feed" search page
 ├── index.html          ← the application
 ├── styles.css          ← styles
 ├── README.md           ← this file
@@ -115,7 +115,7 @@ pdf-crawler/
 
 You need **two servers running at the same time**:
 
-- The **feed server** (Python), on port **8000**. It queries the product feed and serves the **Revisar ID** page.
+- The **feed server** (Python), on port **8000**. It queries the product feed and serves the **Revisar producto en feed** page.
 - The **application** (Live Server), usually on port **5500**. It serves `index.html`.
 
 #### Step 1: start the feed server
@@ -368,7 +368,7 @@ A **dot** on **Filtrar filas** or **Filtrar columnas** means a row filter is on 
 
 1. Click **Exportar Excel**.
 2. Choose which columns to include: **SKU** (always), **Título**, **Capítulo**, and **Link**.
-3. Choose which files to download with the two pills next to the button: **Descargar Briefing File** (on by default) and **Descargar productos sin usar** (off by default). See [Productos sin usar](#productos-sin-usar). With both off, the button is disabled.
+3. Choose which rows to include with the two pills next to the button: **Productos con match** (on by default) and **Productos fallidos** (off by default). See [Productos con match y productos fallidos](#productos-con-match-y-productos-fallidos).
 4. Click **Descargar Excel**.
 
 **Capítulo** (`section`) uses the Horizon section written for the product's page in **Crear secciones**. If that page has no section, it exports the page number.
@@ -383,42 +383,32 @@ The **Crear secciones** button sits next to **Exportar Excel**. It opens a windo
 
 Values are kept in memory only (not saved in the browser). They are cleared when you load another PDF or reload the page.
 
-The file is named **Briefing File.xlsx**. Only active rows are exported. Multimatch rows that were never chosen export with the PDF code as `product_id`, so you can see them and fix them later.
+The file always has three columns at the end (before **observaciones**, if present): **splash_type**, **cta_type**, and **packshot_type**. Their cells start empty, and each one has a dropdown in Excel: click the cell and use the arrow to choose a value. Excel rejects values that aren't in the list.
 
-The file always ends with three columns, **splash_type**, **cta_type**, and **packshot_type**. Their cells start empty, and each one has a dropdown in Excel: click the cell and use the arrow to choose a value. Excel rejects values that aren't in the list.
+##### Productos con match y productos fallidos
 
-##### Productos sin usar
+Everything downloads as a single file, **Briefing File.xlsx**. The two pills next to **Descargar Excel** choose which rows go in it, in table order:
 
-With the **Descargar productos sin usar** pill on, **Descargar Excel** downloads **Productos sin usar.xlsx** (as well as **Briefing File.xlsx**, if its pill is on). It lists every row that is deactivated or has no feed ID, with these columns: **ID en PDF**, **ID en feed**, **Título en PDF**, **Título en feed**, **Página**, and **Motivo** (reason):
+- **Productos con match** (on by default): active rows with a feed ID, with the usual white and gray striping.
+- **Productos fallidos** (off by default): every row that is deactivated or has no feed ID. `product_id` uses the PDF code when there is one. Each row is filled with the color of its reason, and a last column, **observaciones**, explains it. The column only appears when this pill is on.
 
-| Motivo | When |
+| Color | Reason |
 |---|---|
-| `desactivado` | The row is deactivated |
-| `pendiente de revisar` | Manual row whose feed check hasn't run yet |
-| `feed no disponible` | The feed lookup failed |
-| `sin código` | No code, or the `XXXXXX` placeholder |
-| `varios matches sin elegir` | Multimatch row where no product was chosen |
-| `sin match` | The code was not found in the feed |
+| Red | The code is not in the feed |
+| Yellow | Multimatch row where no product was chosen |
+| Purple | Manual row whose code is not in the feed |
+| Blue | Manual row whose feed check hasn't run yet |
+| Orange | The feed lookup failed |
+| Pink | No code, or the `XXXXXX` placeholder |
+| Gray | The row is deactivated |
 
-Only deactivated rows are left out of **Briefing File.xlsx**. The other active rows in this list are still exported there with the PDF code as `product_id`. Chrome may ask once to allow multiple downloads.
+Each color has a lighter tone (where the row would be white) and a darker tone (where it would be gray), so rows next to each other are easy to tell apart. With both pills off, the button is disabled. The pill choice is saved in the browser (localStorage) and kept after reloading.
 
-##### Opciones avanzadas (Ajustes adicionales)
+#### 14. Revisar producto en feed (feed search page)
 
-Click **Opciones avanzadas** under the column checkboxes to open **Ajustes adicionales**. It shows the options of each dropdown as pills:
+Click **Revisar producto en feed** (Check product in feed) on the start screen or in the top bar. It opens a search page at **http://127.0.0.1:8000/feed-check**.
 
-- **cta_type:** Clean /W Token, Plus /W Token, Blanco, Verde, Clean, Plus
-- **packshot_type:** Option-1, Option-2
-- **splash_type:** None, Oferta_01, Oferta_02, Nuevo, COLECCION_COMPLETA_01, COLECCION_COMPLETA_02, Transparente, Coppel_motos-01, Coppel_motos-03, Frio/Calor, Usa_tu_Credito, Entrega, Exclusivo, Garantia
-
-To add an option, click **+** at the end of a group, type it, and click **Añadir**. Options you add have a slightly darker color and appear after the built-in ones. Hover one to show **✎** (edit) and **×** (delete) below it. The built-in options can't be changed.
-
-Added options are saved in the browser (localStorage), so they are kept after reloading, but only in that browser. If a list gets too long for Excel to hold inline (255 characters) or an option has a comma or a quote, the export stores the list in a hidden sheet named **listas**.
-
-#### 14. Revisar ID (feed check page)
-
-Click **Revisar ID** on the start screen or in the top bar. It opens a search page at **http://127.0.0.1:8000/feed-check**.
-
-- Type any part of an ID, for example `7090212`. Every feed ID that contains it appears, with the matching part highlighted.
+- Type any part of an ID, for example `7090212`, or words from the product title, for example `sofá naomi`. Products whose ID contains the text appear first, then products whose title contains all the words, in any order. Case and accents are ignored, and the matching parts are highlighted.
 - The status pill at the top right shows whether the feed server is ready.
 - **← Volver a Briefing File** returns to the application.
 
@@ -529,7 +519,7 @@ This project is provided without official support. If you want to change somethi
 - **Help window, its pages, and its language:** `js/ui/help.js`
 - **Upload flow and waiting for the feed:** `js/ui/upload.js` and `js/feed/status.js`
 - **Save and continue a project (JSON):** `js/project/save.js` and `js/project/restore.js`
-- **Feed check page:** `feed-check.html`
+- **Feed search page (Revisar producto en feed):** `feed-check.html`
 - **PDF reading:** `js/pdf/`
 
 Save a copy of the folder before making changes.
@@ -629,7 +619,7 @@ El proyecto se ve así:
 ```
 pdf-crawler/
 ├── feed_server.py      ← servidor del feed (puerto 8000): búsqueda, estado y página de revisión
-├── feed-check.html     ← página "Revisar ID"
+├── feed-check.html     ← página "Revisar producto en feed"
 ├── index.html          ← la aplicación
 ├── styles.css          ← estilos
 ├── README.md           ← este archivo
@@ -651,7 +641,7 @@ pdf-crawler/
 
 Necesitas **dos servidores funcionando al mismo tiempo**:
 
-- El **servidor del feed** (Python), en el puerto **8000**. Consulta el feed y sirve la página **Revisar ID**.
+- El **servidor del feed** (Python), en el puerto **8000**. Consulta el feed y sirve la página **Revisar producto en feed**.
 - La **aplicación** (Live Server), normalmente en el puerto **5500**. Sirve `index.html`.
 
 #### Paso 1: iniciar el servidor del feed
@@ -904,7 +894,7 @@ Un **punto** en **Filtrar filas** o **Filtrar columnas** indica que hay un filtr
 
 1. Haz clic en **Exportar Excel**.
 2. Elige qué columnas incluir: **SKU** (siempre), **Título**, **Capítulo** y **Link**.
-3. Elige qué archivos descargar con las dos pills al lado del botón: **Descargar Briefing File** (activa por defecto) y **Descargar productos sin usar** (desactivada por defecto). Ver [Productos sin usar](#productos-sin-usar-1). Con las dos desactivadas, el botón queda deshabilitado.
+3. Elige qué filas incluir con las dos pills al lado del botón: **Productos con match** (activa por defecto) y **Productos fallidos** (desactivada por defecto). Ver [Productos con match y productos fallidos](#productos-con-match-y-productos-fallidos-1).
 4. Haz clic en **Descargar Excel**.
 
 **Capítulo** (`section`) usa la sección de Horizon escrita para la página del producto en **Crear secciones**. Si esa página no tiene sección, se exporta el número de página.
@@ -919,42 +909,32 @@ El botón **Crear secciones** está al lado de **Exportar Excel**. Abre una vent
 
 Los valores se guardan solo en memoria (no en el navegador). Se borran al cargar otro PDF o al recargar la página.
 
-El archivo se llama **Briefing File.xlsx**. Solo se exportan las filas activas. Las filas multimatch que nunca se eligieron se exportan con el código del PDF como `product_id`, para que las veas y corrijas después.
+El archivo siempre tiene tres columnas al final (antes de **observaciones**, si está): **splash_type**, **cta_type** y **packshot_type**. Sus celdas empiezan vacías y cada una tiene un desplegable en Excel: haz clic en la celda y usa la flecha para elegir un valor. Excel rechaza los valores que no están en la lista.
 
-El archivo siempre termina con tres columnas, **splash_type**, **cta_type** y **packshot_type**. Sus celdas empiezan vacías y cada una tiene un desplegable en Excel: haz clic en la celda y usa la flecha para elegir un valor. Excel rechaza los valores que no están en la lista.
+##### Productos con match y productos fallidos
 
-##### Productos sin usar
+Todo se descarga en un solo archivo, **Briefing File.xlsx**. Las dos pills al lado de **Descargar Excel** eligen qué filas entran, en el orden de la tabla:
 
-Con la pill **Descargar productos sin usar** activa, **Descargar Excel** descarga **Productos sin usar.xlsx** (además de **Briefing File.xlsx**, si su pill está activa). Lista cada fila desactivada o sin ID en el feed, con estas columnas: **ID en PDF**, **ID en feed**, **Título en PDF**, **Título en feed**, **Página** y **Motivo**:
+- **Productos con match** (activa por defecto): filas activas con ID en el feed, con el rayado blanco y gris de siempre.
+- **Productos fallidos** (desactivada por defecto): cada fila desactivada o sin ID en el feed. `product_id` usa el código del PDF cuando lo hay. Cada fila se rellena con el color de su motivo y una última columna, **observaciones**, lo explica. La columna solo aparece con esta pill activa.
 
-| Motivo | Cuándo |
+| Color | Motivo |
 |---|---|
-| `desactivado` | La fila está desactivada |
-| `pendiente de revisar` | Fila manual cuya revisión en el feed aún no se hizo |
-| `feed no disponible` | Falló la consulta al feed |
-| `sin código` | Sin código, o con el marcador `XXXXXX` |
-| `varios matches sin elegir` | Fila multimatch sin producto elegido |
-| `sin match` | El código no se encontró en el feed |
+| Rojo | El código no está en el feed |
+| Amarillo | Fila multimatch sin producto elegido |
+| Morado | Fila manual cuyo código no está en el feed |
+| Azul | Fila manual cuya revisión en el feed aún no se hizo |
+| Naranja | Falló la consulta al feed |
+| Rosa | Sin código, o con el marcador `XXXXXX` |
+| Gris | La fila está desactivada |
 
-Solo las filas desactivadas quedan fuera de **Briefing File.xlsx**. Las demás filas activas de esta lista se siguen exportando ahí con el código del PDF como `product_id`. Chrome puede pedir una vez permiso para descargar varios archivos.
+Cada color tiene un tono claro (donde la fila sería blanca) y uno más oscuro (donde sería gris), así las filas contiguas se distinguen fácilmente. Con las dos pills desactivadas, el botón queda deshabilitado. La elección de pills se guarda en el navegador (localStorage) y se mantiene al recargar.
 
-##### Opciones avanzadas (Ajustes adicionales)
+#### 14. Revisar producto en feed
 
-Haz clic en **Opciones avanzadas**, debajo de las casillas de columnas, para abrir **Ajustes adicionales**. Ahí aparecen las opciones de cada desplegable como pills:
+Haz clic en **Revisar producto en feed** en la pantalla de inicio o en la barra superior. Se abre una página de búsqueda en **http://127.0.0.1:8000/feed-check**.
 
-- **cta_type:** Clean /W Token, Plus /W Token, Blanco, Verde, Clean, Plus
-- **packshot_type:** Option-1, Option-2
-- **splash_type:** None, Oferta_01, Oferta_02, Nuevo, COLECCION_COMPLETA_01, COLECCION_COMPLETA_02, Transparente, Coppel_motos-01, Coppel_motos-03, Frio/Calor, Usa_tu_Credito, Entrega, Exclusivo, Garantia
-
-Para agregar una opción, haz clic en **+** al final de un grupo, escríbela y haz clic en **Añadir**. Las opciones que agregas tienen un color un poco más intenso y aparecen después de las de fábrica. Pasa el mouse sobre una para ver **✎** (editar) y **×** (borrar) debajo. Las opciones de fábrica no se pueden cambiar.
-
-Las opciones agregadas se guardan en el navegador (localStorage), así que se mantienen al recargar, pero solo en ese navegador. Si una lista es demasiado larga para que Excel la guarde en línea (255 caracteres) o una opción tiene una coma o comillas, la exportación guarda la lista en una hoja oculta llamada **listas**.
-
-#### 14. Revisar ID (página de revisión)
-
-Haz clic en **Revisar ID** en la pantalla de inicio o en la barra superior. Se abre una página de búsqueda en **http://127.0.0.1:8000/feed-check**.
-
-- Escribe cualquier parte de un ID, por ejemplo `7090212`. Aparecen todos los IDs del feed que lo contienen, con la parte coincidente resaltada.
+- Escribe cualquier parte de un ID, por ejemplo `7090212`, o palabras del título del producto, por ejemplo `sofá naomi`. Primero aparecen los productos cuyo ID contiene el texto y luego los productos cuyo título contiene todas las palabras, en cualquier orden. No importan las mayúsculas ni los acentos, y las partes coincidentes se resaltan.
 - La pastilla de estado arriba a la derecha indica si el servidor del feed está listo.
 - **← Volver a Briefing File** regresa a la aplicación.
 
@@ -1065,7 +1045,7 @@ Este proyecto se entrega sin soporte oficial. Si quieres cambiar algo:
 - **Ventana de ayuda, sus páginas e idioma:** `js/ui/help.js`
 - **Flujo de subida y espera del feed:** `js/ui/upload.js` y `js/feed/status.js`
 - **Guardar y continuar un proyecto (JSON):** `js/project/save.js` y `js/project/restore.js`
-- **Página de revisión de ID:** `feed-check.html`
+- **Página Revisar producto en feed:** `feed-check.html`
 - **Lectura del PDF:** `js/pdf/`
 
 Guarda una copia de la carpeta antes de hacer cambios.

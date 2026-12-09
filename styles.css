@@ -1619,7 +1619,7 @@ tr.gap.locked:hover td {
   place-items: center;
 }
 
-/* Grupo de botones de la pantalla de inicio (Revisar ID y ?), arriba a la derecha */
+/* Grupo de botones de la pantalla de inicio (Revisar producto en feed y ?), arriba a la derecha */
 .upload-tools {
   position: absolute;
   top: 1rem;

@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Revisar ID en feed</title>
+  <title>Revisar producto en feed</title>
   <style>
     * { box-sizing: border-box; }
     body { margin: 0; font-family: Inter, system-ui, "Segoe UI", Roboto, sans-serif; background: #f4f5f9; color: #1b1f2a; font-size: 14px; }
@@ -19,9 +19,9 @@
     table { width: 100%; border-collapse: collapse; font-size: 13px; }
     th { text-align: left; background: #fafbfc; color: #6b7280; font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; padding: .7rem .75rem; border-bottom: 1px solid #e6e8ee; }
     td { padding: .55rem .75rem; border-bottom: 1px solid #f0f1f5; vertical-align: top; overflow-wrap: anywhere; }
-    /* g:id y SKU nunca se cortan; el título y el link se ajustan al espacio restante. */
-    td:nth-child(1), td:nth-child(2) { white-space: nowrap; overflow-wrap: normal; }
-    th:nth-child(3), td:nth-child(3) { min-width: 260px; }
+    /* El g:id nunca se corta; el título y el link se ajustan al espacio restante. */
+    td:nth-child(1) { white-space: nowrap; overflow-wrap: normal; }
+    th:nth-child(2), td:nth-child(2) { min-width: 260px; }
     tr:last-child td { border-bottom: none; }
     /* Botón de copiar (copia de .copy-btn de styles.css). Solo se ve al pasar sobre la celda. */
     td.copyable { position: relative; padding-right: 2.25rem; }
@@ -50,17 +50,17 @@
 <body>
   <main>
     <div class="header-row">
-      <h1>Revisar ID en feed</h1>
+      <h1>Revisar producto en feed</h1>
       <a class="feed-pill" data-feed href="/status" target="_blank" rel="noopener" data-state="checking" title="Estado del servidor"><span class="dot"></span><span class="txt">Comprobando…</span></a>
     </div>
     <p class="sub"><a href="http://127.0.0.1:5500/index.html">← Volver a Briefing File</a></p>
-    <p class="sub">Escribe un ID o parte de él. Se muestran todos los g:id del feed que lo contengan.</p>
-    <input id="q" type="text" placeholder="Por ejemplo 7090212" autocomplete="off" spellcheck="false" autofocus />
+    <p class="sub">Escribe un ID (o parte de él) o palabras del título. Se muestran los productos del feed cuyo g:id contenga el texto o cuyo título contenga todas las palabras, sin importar mayúsculas ni acentos.</p>
+    <input id="q" type="text" placeholder="Por ejemplo 7090212 o sofá naomi" autocomplete="off" spellcheck="false" autofocus />
     <div id="status" class="status"></div>
     <div class="card">
       <table>
         <thead>
-          <tr><th>g:id</th><th>SKU</th><th>Título</th><th>Link</th></tr>
+          <tr><th>g:id</th><th>Título</th><th>Link</th></tr>
         </thead>
         <tbody id="rows"></tbody>
       </table>
@@ -105,15 +105,42 @@
       setTimeout(checkStatus, next);
     }
 
-    // Resalta la parte coincidente. Todo se escribe como texto, nunca como HTML.
-    function highlight(text, q) {
+    // Minúsculas y sin acentos, carácter por carácter (igual que fold() en feed_server.py).
+    // Mantiene la longitud, así las posiciones coinciden con el texto original.
+    function fold(text) {
+      return Array.from(text.toLowerCase(), ch => ch.normalize('NFD')[0]).join('');
+    }
+
+    // Resalta cada término buscado dentro del texto, sin importar mayúsculas ni acentos.
+    // Todo se escribe como texto, nunca como HTML.
+    function highlight(text, terms) {
       const frag = document.createDocumentFragment();
-      const i = text.toLowerCase().indexOf(q.toLowerCase());
-      if (i === -1 || !q) { frag.append(text); return frag; }
-      frag.append(text.slice(0, i));
-      const m = document.createElement('mark');
-      m.textContent = text.slice(i, i + q.length);
-      frag.append(m, text.slice(i + q.length));
+      const chars = Array.from(text);
+      const folded = fold(text);
+      const marked = new Array(chars.length).fill(false);
+      for (const t of terms) {
+        if (!t) continue;
+        let i = folded.indexOf(t);
+        while (i !== -1) {
+          for (let k = i; k < i + t.length; k++) marked[k] = true;
+          i = folded.indexOf(t, i + t.length);
+        }
+      }
+      let k = 0;
+      while (k < chars.length) {
+        const on = marked[k];
+        let end = k;
+        while (end < chars.length && marked[end] === on) end++;
+        const piece = chars.slice(k, end).join('');
+        if (on) {
+          const m = document.createElement('mark');
+          m.textContent = piece;
+          frag.append(m);
+        } else {
+          frag.append(piece);
+        }
+        k = end;
+      }
       return frag;
     }
 
@@ -176,7 +203,7 @@
       if (!results.length) {
         const tr = document.createElement('tr');
         const td = document.createElement('td');
-        td.colSpan = 4;
+        td.colSpan = 3;
         td.className = 'empty';
         td.textContent = 'Sin coincidencias.';
         tr.append(td);
@@ -191,9 +218,8 @@
         a.rel = 'noopener';
         a.textContent = r.link || '';
         tr.append(
-          withCopy(cellWith(highlight(r.id, q)), r.id),
-          cellWith(r.sku || '—'),
-          cellWith(r.title || '—'),
+          withCopy(cellWith(highlight(r.id, [fold(q)])), r.id),
+          cellWith(r.title ? highlight(r.title, fold(q).split(/\s+/)) : '—'),
           cellWith(r.link ? a : '—')
         );
         rows.append(tr);

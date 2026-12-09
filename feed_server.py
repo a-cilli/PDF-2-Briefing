@@ -3,6 +3,7 @@ import re
 import threading
 import time
 import traceback
+import unicodedata
 import urllib.request
 import xml.etree.ElementTree as ET
 from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
@@ -14,7 +15,7 @@ REFRESH_SECONDS = 24 * 3600
 PORT = 8000
 G = "{http://base.google.com/ns/1.0}"
 
-# Página de revisión de IDs, en un archivo aparte. Se lee en cada petición.
+# Página "Revisar producto en feed" (búsqueda por ID o título), en un archivo aparte. Se lee en cada petición.
 FEED_CHECK_FILE = Path(__file__).parent / "feed-check.html"
 
 # Regla del g:id para el lookup manual por código: dos letras, guion, código de 6 dígitos,
@@ -95,9 +96,11 @@ def load_feed():
                 "images": images,
             }
 
-            # Lista completa para la búsqueda parcial (/search). Solo datos ligeros.
+            # Lista completa para la búsqueda parcial por ID o título (/search). Solo datos ligeros,
+            # con el ID y el título ya normalizados (fold) para no repetirlo en cada búsqueda.
             if fid:
-                all_entries.append({"id": fid, "sku": sku, "title": rec["title"], "link": rec["link"]})
+                all_entries.append({"id": fid, "sku": sku, "title": rec["title"], "link": rec["link"],
+                                    "fid": fold(fid), "ftitle": fold(rec["title"])})
 
             # Índice por ventanas de dígitos: permite encontrar cualquier código del PDF dentro del g:id.
             if fid:
@@ -143,10 +146,25 @@ def lookup_code(code):
     return len(hits), ordered[:LOOKUP_LIMIT]
 
 
-def search_ids(query):
-    # Coincidencia parcial sin distinguir mayúsculas: cualquier g:id que contenga el texto.
-    q = query.strip().lower()
-    return [e for e in tables["all"] if q in e["id"].lower()]
+def fold(text):
+    # Minúsculas y sin acentos, carácter por carácter: "Sofá" -> "sofa". Mantiene la longitud,
+    # así las posiciones coinciden con el texto original.
+    return "".join(unicodedata.normalize("NFD", ch)[0] for ch in (text or "").lower())
+
+
+def search_products(query):
+    # Busca por ID o por título, sin distinguir mayúsculas ni acentos.
+    # ID: el g:id contiene el texto tal cual. Título: contiene todas las palabras, en cualquier orden.
+    # Primero las coincidencias por ID, luego las de título.
+    q = fold(query.strip())
+    words = q.split()
+    by_id, by_title = [], []
+    for e in tables["all"]:
+        if q in e["fid"]:
+            by_id.append(e)
+        elif words and all(w in e["ftitle"] for w in words):
+            by_title.append(e)
+    return by_id + by_title
 
 
 def refresher():
@@ -193,7 +211,7 @@ class Handler(BaseHTTPRequestHandler):
         if not state["loaded"]:
             return self._json(503, {"error": "El feed aún se está cargando"})
 
-        hits = search_ids(q)
+        hits = search_products(q)
         results = [
             {"id": h["id"], "sku": h["sku"], "title": h["title"], "link": h["link"]}
             for h in hits[:SEARCH_LIMIT]
@@ -257,5 +275,5 @@ if __name__ == "__main__":
     threading.Thread(target=refresher, daemon=True).start()
     print(f"Servidor en http://127.0.0.1:{PORT} (el feed se carga en segundo plano)")
     print(f"Estado del feed: http://127.0.0.1:{PORT}/status")
-    print(f"Revisar IDs: http://127.0.0.1:{PORT}/feed-check")
+    print(f"Revisar producto en feed: http://127.0.0.1:{PORT}/feed-check")
     ThreadingHTTPServer(("127.0.0.1", PORT), Handler).serve_forever()
